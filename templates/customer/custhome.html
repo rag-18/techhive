@@ -1,0 +1,466 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TechHive — Discover Tech</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    /* ── RESET ── */
+    *,*::before,*::after{margin:0;padding:0;box-sizing:border-box;}
+    html{scroll-behavior:smooth;}
+    body{background:#080808;color:#e8e4dc;font-family:'DM Sans',sans-serif;font-weight:300;min-height:100vh;overflow-x:hidden;cursor:none;}
+    a{text-decoration:none;transition:color .2s;}
+    ul{list-style:none;}
+    img{max-width:100%;display:block;}
+    button,input{font-family:'DM Sans',sans-serif;}
+
+    /* ── TOKENS ── */
+    :root{
+      --black:#080808;--surface:#0f0f0f;--surface2:#161616;
+      --border:#1e1e1e;--border-light:#252525;
+      --text:#e8e4dc;--text-mid:#909090;--text-dim:#505050;
+      --accent:#e8ff47;--accent-dark:#d4eb30;
+      --role:#00d4ff;--role-dim:rgba(0,212,255,.08);--role-border:rgba(0,212,255,.25);
+      --nav-h:68px;--pad:48px;
+    }
+    *{cursor:none!important;}
+
+    /* ── CURSOR ── */
+    .cursor{position:fixed;width:10px;height:10px;border-radius:50%;background:var(--role);pointer-events:none;z-index:9999;transform:translate(-50%,-50%);mix-blend-mode:difference;transition:width .15s,height .15s;}
+    .cursor.big{width:20px;height:20px;}
+    .cursor-ring{position:fixed;width:36px;height:36px;border:1px solid rgba(0,212,255,.4);border-radius:50%;pointer-events:none;z-index:9998;transform:translate(-50%,-50%);}
+
+    /* ── NAV ── */
+    .th-nav{position:fixed;top:0;left:0;right:0;z-index:200;height:var(--nav-h);display:flex;align-items:center;justify-content:space-between;padding:0 var(--pad);background:rgba(8,8,8,.95);backdrop-filter:blur(24px);border-bottom:1px solid var(--border);}
+    .th-logo{font-family:'Bebas Neue',sans-serif;font-size:34px;letter-spacing:4px;color:var(--text);}
+    .th-logo span{color:var(--accent);}
+    .th-nav-links{display:flex;align-items:center;gap:2px;}
+    .th-nav-links a{font-family:'DM Sans',sans-serif;font-size:14px;font-weight:400;letter-spacing:.5px;text-transform:none;color:var(--text-dim);padding:8px 16px;position:relative;transition:color .2s;}
+    .th-nav-links a:hover{color:var(--text);}
+    .th-nav-links a.active{color:var(--text);}
+    .th-nav-links a.active::after{content:'';position:absolute;bottom:-1px;left:0;right:0;height:1px;background:var(--role);}
+    .th-nav-right{display:flex;align-items:center;gap:12px;}
+    .role-badge{font-family:'JetBrains Mono',monospace;font-size:9px;letter-spacing:2px;text-transform:uppercase;padding:5px 12px;border:1px solid var(--role-border);background:var(--role-dim);color:var(--role);}
+    .th-nav-cta{font-family:'DM Sans',sans-serif;font-size:13px;font-weight:500;letter-spacing:.5px;color:#080808;background:var(--accent);padding:9px 20px;transition:background .2s;}
+    .th-nav-cta:hover{background:var(--accent-dark);color:#080808;}
+    .th-nav-btn{font-family:'DM Sans',sans-serif;font-size:13px;font-weight:400;letter-spacing:.5px;color:var(--text-dim);border:1px solid var(--border-light);padding:8px 16px;transition:all .2s;}
+    .th-nav-btn:hover{color:var(--text);border-color:var(--text-mid);}
+
+    /* ── PAGE ── */
+    .th-page{padding-top:var(--nav-h);}
+
+    /* ── HERO ── */
+    .th-hero{min-height:440px;display:grid;grid-template-columns:1fr 1fr;border-bottom:1px solid var(--border);position:relative;overflow:hidden;}
+    .hero-bg{position:absolute;inset:0;z-index:0;pointer-events:none;}
+    .hero-grid-lines{position:absolute;inset:0;z-index:0;pointer-events:none;background-image:linear-gradient(rgba(255,255,255,.018) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.018) 1px,transparent 1px);background-size:48px 48px;}
+    .scanline{position:absolute;left:0;right:0;height:1px;pointer-events:none;z-index:1;background:linear-gradient(90deg,transparent,rgba(0,212,255,.25),transparent);animation:scan 5s linear infinite;}
+    @keyframes scan{from{top:68px;}to{top:100%;}}
+    .hero-stripe{position:absolute;top:0;right:0;width:3px;height:100%;z-index:2;background:linear-gradient(180deg,var(--role) 0%,transparent 100%);}
+    .hero-panel{position:relative;z-index:2;padding:60px var(--pad);display:flex;flex-direction:column;justify-content:center;}
+    .hero-panel.bordered{border-right:1px solid var(--border);}
+
+    /* ── HERO TEXT ── */
+    .eyebrow{font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:3px;text-transform:uppercase;color:var(--role);display:flex;align-items:center;gap:10px;margin-bottom:16px;}
+    .eyebrow::before{content:'';width:20px;height:1px;background:var(--role);}
+    .hero-title{font-family:'Bebas Neue',sans-serif;font-size:clamp(60px,8vw,96px);line-height:.9;letter-spacing:-1px;color:var(--text);margin-bottom:20px;}
+    .hero-title .hl{color:var(--role);}
+    .hero-sub{font-size:15px;color:var(--text-mid);line-height:1.75;max-width:440px;margin-bottom:36px;}
+
+    /* ── SEARCH ── */
+    .th-search{display:flex;border:1px solid var(--border-light);max-width:480px;}
+    .th-search input{flex:1;background:var(--surface2);border:none;color:var(--text);font-size:14px;padding:13px 18px;outline:none;}
+    .th-search input::placeholder{color:var(--text-dim);}
+    .th-search input:focus{background:#1c1c1c;}
+    .th-search button{background:var(--role);border:none;color:#080808;font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:2px;text-transform:uppercase;padding:0 20px;font-weight:500;transition:background .2s;}
+    .th-search button:hover{background:#00bcf0;}
+
+    /* ── CAT PILLS ── */
+    .cat-label{font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:3px;text-transform:uppercase;color:var(--text-dim);margin-bottom:16px;}
+    .cat-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+    .cat-pill{border:1px solid var(--border-light);padding:18px 16px;background:var(--surface);display:flex;align-items:center;gap:12px;transition:all .25s;}
+    .cat-pill:hover{border-color:var(--role);background:var(--role-dim);}
+    .cat-pill .icon{font-size:22px;line-height:1;}
+    .cat-pill .name{font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--text-mid);}
+    .cat-pill:hover .name{color:var(--role);}
+
+    /* ── MAIN ── */
+    .th-main{padding:64px var(--pad);}
+    .sec-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:24px;}
+    .sec-title{font-family:'Bebas Neue',sans-serif;font-size:30px;letter-spacing:1px;color:var(--text);display:flex;align-items:center;gap:14px;}
+    .sec-title::before{content:'';width:3px;height:26px;background:var(--role);flex-shrink:0;}
+    .count-label{font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--text-dim);}
+
+    /* ── FILTER BAR ── */
+    .filter-bar{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:36px;}
+    .filter-btn{font-family:'JetBrains Mono',monospace;font-size:9px;letter-spacing:2px;text-transform:uppercase;border:1px solid var(--border-light);color:var(--text-dim);padding:8px 16px;background:transparent;transition:all .2s;}
+    .filter-btn:hover{border-color:var(--text-mid);color:var(--text);}
+    .filter-btn.active{background:var(--role-dim);border-color:var(--role);color:var(--role);}
+
+    /* ── PRODUCT GRID ── */
+    .product-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:1px;background:var(--border);border:1px solid var(--border);margin-bottom:80px;}
+
+    /* ── PRODUCT CARD ── */
+    .product-card{background:var(--surface);display:flex;flex-direction:column;position:relative;overflow:hidden;transition:background .25s;}
+    .product-card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:var(--role);transform:scaleX(0);transform-origin:left;transition:transform .35s;z-index:1;}
+    .product-card:hover{background:var(--surface2);}
+    .product-card:hover::before{transform:scaleX(1);}
+
+    /* card image */
+    .card-img-wrap{width:100%;aspect-ratio:4/3;overflow:hidden;background:var(--surface2);border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:center;position:relative;}
+    .card-img-wrap img{width:100%;height:100%;object-fit:cover;filter:brightness(.9) saturate(.85);transition:transform .4s,filter .3s;}
+    .product-card:hover .card-img-wrap img{transform:scale(1.05);filter:brightness(1) saturate(1);}
+    .img-overlay{position:absolute;inset:0;background:rgba(0,212,255,.07);opacity:0;transition:opacity .3s;display:flex;align-items:center;justify-content:center;z-index:2;}
+    .product-card:hover .img-overlay{opacity:1;}
+    .img-overlay span{font-family:'JetBrains Mono',monospace;font-size:9px;letter-spacing:3px;text-transform:uppercase;color:var(--role);border:1px solid var(--role);padding:8px 16px;background:rgba(8,8,8,.75);}
+    .no-img-placeholder{font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--text-dim);}
+
+    /* card body */
+    .card-body{padding:28px;flex:1;display:flex;flex-direction:column;}
+    .card-meta{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;}
+    .card-brand{font-family:'JetBrains Mono',monospace;font-size:9px;letter-spacing:3px;text-transform:uppercase;color:var(--role);}
+    .card-date{font-family:'JetBrains Mono',monospace;font-size:9px;color:var(--text-dim);}
+    .card-name{font-family:'Bebas Neue',sans-serif;font-size:26px;letter-spacing:.5px;color:var(--text);line-height:1.05;margin-bottom:8px;}
+    .card-cat{display:inline-block;font-family:'JetBrains Mono',monospace;font-size:9px;letter-spacing:2px;text-transform:uppercase;border:1px solid var(--role-border);color:var(--role);padding:4px 10px;background:var(--role-dim);margin-bottom:14px;}
+    .card-desc{font-size:12px;color:var(--text-dim);line-height:1.6;margin-bottom:20px;flex:1;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;}
+    .card-rule{height:1px;background:var(--border);margin-bottom:16px;}
+    .card-price{font-family:'Bebas Neue',sans-serif;font-size:28px;color:var(--accent);letter-spacing:1px;margin-bottom:18px;}
+    .card-price .currency{font-size:16px;vertical-align:top;margin-top:4px;display:inline-block;}
+    .card-footer-row{display:flex;gap:8px;}
+    .btn-details{flex:1;display:flex;align-items:center;justify-content:center;gap:10px;font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:2px;text-transform:uppercase;color:#080808;background:var(--role);padding:12px;font-weight:500;transition:background .2s;border:none;}
+    .btn-details:hover{background:#00bcf0;color:#080808;}
+    .btn-save{width:44px;height:44px;display:flex;align-items:center;justify-content:center;border:1px solid var(--border-light);color:var(--text-dim);background:transparent;font-size:16px;transition:all .2s;flex-shrink:0;}
+    .btn-save:hover,.btn-save.saved{border-color:var(--accent);color:var(--accent);}
+
+    /* ── EMPTY STATE ── */
+    .empty-state{grid-column:1/-1;padding:100px 40px;display:flex;flex-direction:column;align-items:center;gap:16px;}
+    .empty-icon{font-size:48px;opacity:.3;}
+    .empty-text{font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--text-dim);}
+
+    /* ── FOOTER ── */
+    .th-footer{background:var(--surface);border-top:1px solid var(--border);padding:60px var(--pad) 32px;}
+    .footer-grid{display:grid;grid-template-columns:2fr 1fr 1fr 1.5fr;gap:48px;margin-bottom:48px;}
+    .footer-logo{font-family:'Bebas Neue',sans-serif;font-size:24px;letter-spacing:4px;color:var(--text);display:block;margin-bottom:20px;}
+    .footer-logo span{color:var(--accent);}
+    .footer-addr{font-size:13px;color:var(--text-dim);line-height:1.8;}
+    .footer-addr strong{color:var(--text-mid);font-weight:400;}
+    .footer-heading{font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:3px;text-transform:uppercase;color:var(--text-mid);margin-bottom:20px;}
+    .footer-links{display:flex;flex-direction:column;gap:10px;}
+    .footer-links a{font-size:13px;color:var(--text-dim);display:flex;align-items:center;gap:8px;transition:color .2s;}
+    .footer-links a::before{content:'→';font-size:10px;color:var(--border-light);}
+    .footer-links a:hover{color:var(--role);}
+    .footer-links a:hover::before{color:var(--role);}
+    .newsletter-form{display:flex;border:1px solid var(--border-light);margin-bottom:14px;}
+    .newsletter-form input[type=email]{flex:1;background:var(--surface2);border:none;color:var(--text);font-size:13px;padding:11px 14px;outline:none;}
+    .newsletter-form input[type=email]::placeholder{color:var(--text-dim);}
+    .newsletter-form button{background:var(--role);border:none;color:#080808;font-family:'JetBrains Mono',monospace;font-size:9px;letter-spacing:2px;text-transform:uppercase;padding:0 14px;font-weight:500;transition:background .2s;}
+    .newsletter-form button:hover{background:#00bcf0;}
+    .social-links{display:flex;gap:8px;}
+    .social-links a{width:34px;height:34px;border:1px solid var(--border-light);display:flex;align-items:center;justify-content:center;color:var(--text-dim);font-size:13px;transition:all .2s;}
+    .social-links a:hover{border-color:var(--role);color:var(--role);}
+    .footer-bottom{border-top:1px solid var(--border);padding-top:24px;display:flex;justify-content:space-between;align-items:center;}
+    .footer-copy{font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:1px;color:var(--text-dim);}
+
+    /* ── SCROLL TOP ── */
+    .scroll-top{position:fixed;bottom:28px;right:28px;width:40px;height:40px;background:var(--role);color:#080808;display:flex;align-items:center;justify-content:center;font-size:18px;z-index:150;opacity:0;transition:opacity .3s,transform .3s;transform:translateY(10px);}
+    .scroll-top.show{opacity:1;transform:translateY(0);}
+    .scroll-top:hover{background:#00bcf0;color:#080808;}
+
+    /* ── TOAST ── */
+    .th-toast{position:fixed;bottom:80px;left:50%;transform:translateX(-50%);background:var(--surface2);color:var(--text);font-family:'JetBrains Mono',monospace;font-size:12px;letter-spacing:1px;border:1px solid var(--border-light);padding:14px 28px;z-index:9999;animation:fadeUp .4s ease-out both;}
+
+    /* ── PRELOADER ── */
+    #preloader{position:fixed;inset:0;z-index:99999;background:var(--black);display:flex;align-items:center;justify-content:center;transition:opacity .5s,visibility .5s;}
+    #preloader::before{content:'';width:40px;height:40px;border:2px solid var(--border-light);border-top-color:var(--role);border-radius:50%;animation:spin .8s linear infinite;}
+    #preloader.hidden{opacity:0;visibility:hidden;}
+    @keyframes spin{to{transform:rotate(360deg);}}
+
+    /* ── ANIMATIONS ── */
+    @keyframes fadeUp{from{opacity:0;transform:translateY(20px);}to{opacity:1;transform:translateY(0);}}
+    .anim-up{animation:fadeUp .7s ease-out both;}
+    .d-1{animation-delay:.05s;} .d-2{animation-delay:.1s;}
+    .d-3{animation-delay:.15s;} .d-4{animation-delay:.2s;}
+    .d-5{animation-delay:.25s;} .d-6{animation-delay:.3s;}
+
+    /* ── RESPONSIVE ── */
+    @media(max-width:1024px){
+      :root{--pad:28px;}
+      .th-hero{grid-template-columns:1fr;}
+      .hero-panel.bordered{border-right:none;border-bottom:1px solid var(--border);}
+      .footer-grid{grid-template-columns:1fr 1fr;gap:32px;}
+    }
+    @media(max-width:768px){
+      :root{--pad:20px;}
+      .th-nav-links{display:none;}
+      .hero-title{font-size:clamp(48px,12vw,72px);}
+      .footer-grid{grid-template-columns:1fr;}
+      .footer-bottom{flex-direction:column;gap:8px;}
+      .product-grid{grid-template-columns:1fr;}
+    }
+  </style>
+</head>
+
+<body>
+  <div class="cursor"      id="cursor"></div>
+  <div class="cursor-ring" id="ring"></div>
+  <div id="preloader"></div>
+
+  <!-- NAV -->
+  <nav class="th-nav">
+    <a href="/custhome" class="th-logo">Tech<span>Hive</span></a>
+    <div class="th-nav-links">
+      <a href="/custhome"    {% if request.path == '/custhome' %}class="active"{% endif %}>Home</a>
+      <a href="/usertechnews"{% if request.path == '/usertechnews' %}class="active"{% endif %}>News</a>
+      <a href="/cart"        {% if request.path == '/cart' %}class="active"{% endif %}>Cart</a>
+      <a href="/compare"     {% if request.path == '/compare' %}class="active"{% endif %}>Compare</a>
+      <a href="/userreport"  {% if request.path == '/userreport' %}class="active"{% endif %}>Reports</a>
+      <a href="/qna"         {% if request.path == '/qna' %}class="active"{% endif %}>QnA</a>
+    </div>
+    <div class="th-nav-right">
+      <span class="role-badge">Customer</span>
+      <a href="/cart"  class="th-nav-cta">Cart →</a>
+      <a href="/login" class="th-nav-btn">Logout</a>
+    </div>
+  </nav>
+
+  <div class="th-page">
+
+  
+    {% block hero %}
+    <section class="th-hero">
+      <div class="hero-bg" style="background:
+        radial-gradient(ellipse at 55% 50%,rgba(0,212,255,.08) 0%,transparent 55%),
+        radial-gradient(ellipse at 0% 100%,rgba(232,255,71,.04) 0%,transparent 40%);">
+      </div>
+      <div class="hero-grid-lines"></div>
+      <div class="scanline"></div>
+      <div class="hero-stripe"></div>
+
+      <div class="hero-panel bordered">
+        <div class="eyebrow anim-up d-1">Discover Tech</div>
+        <h1 class="hero-title anim-up d-2">
+          FIND YOUR<br>NEXT <span class="hl">DEVICE</span>
+        </h1>
+        <p class="hero-sub anim-up d-3">
+          Explore curated tech products, compare specs side by side,
+          and make confident buying decisions backed by real reviews.
+        </p>
+        <div class="th-search anim-up d-4">
+          <input type="text" id="searchInput" placeholder="Search laptops, phones, audio...">
+          <button onclick="filterProducts()">Search</button>
+        </div>
+      </div>
+
+      <div class="hero-panel">
+        <p class="cat-label anim-up d-2">Browse by Category</p>
+        <div class="cat-grid anim-up d-3">
+          <a href="#products" class="cat-pill" onclick="filterBy('Laptop',null);return false;">
+            <span class="icon">💻</span><span class="name">Laptops</span>
+          </a>
+          <a href="#products" class="cat-pill" onclick="filterBy('Phone',null);return false;">
+            <span class="icon">📱</span><span class="name">Phones</span>
+          </a>
+          <a href="#products" class="cat-pill" onclick="filterBy('Audio',null);return false;">
+            <span class="icon">🎧</span><span class="name">Audio</span>
+          </a>
+          <a href="#products" class="cat-pill" onclick="filterBy('Accessories',null);return false;">
+            <span class="icon">⌨️</span><span class="name">Accessories</span>
+          </a>
+        </div>
+      </div>
+    </section>
+    {% endblock hero %}
+
+    <!-- MAIN -->
+    <div class="th-main" id="products">
+    {% block content %}
+      <div class="sec-header">
+        <h2 class="sec-title">All Products</h2>
+        <span class="count-label" id="productCount"></span>
+      </div>
+
+      <div class="filter-bar">
+        <button class="filter-btn active" onclick="filterBy('all',         this)">All</button>
+        <button class="filter-btn"        onclick="filterBy('Laptop',      this)">Laptops</button>
+        <button class="filter-btn"        onclick="filterBy('Phone',       this)">Phones</button>
+        <button class="filter-btn"        onclick="filterBy('Audio',       this)">Audio</button>
+        <button class="filter-btn"        onclick="filterBy('Accessories', this)">Accessories</button>
+      </div>
+
+      <div class="product-grid" id="productGrid">
+        {% for d in data %}
+        <div class="product-card anim-up d-{{ forloop.counter }}"
+             data-category="{{ d.category }}"
+             data-name="{{ d.name }}"
+             data-company="{{ d.company }}">
+
+          <div class="card-img-wrap">
+            {% for i in images %}{% if i.product.id == d.id %}{% if forloop.counter == 1 %}
+              <img src="/static/media/{{ i.image }}" alt="{{ d.name }}">
+            {% endif %}{% endif %}{% endfor %}
+            <div class="img-overlay"><span>View Details</span></div>
+          </div>
+
+          <div class="card-body">
+            <div class="card-meta">
+              <span class="card-brand">{{ d.company }}</span>
+              <span class="card-date">{{ d.date }}</span>
+            </div>
+            <div class="card-name">{{ d.name }}</div>
+            <span class="card-cat">{{ d.category }}</span>
+            <p class="card-desc">{{ d.description }}</p>
+            <div class="card-rule"></div>
+            <div class="card-price"><span class="currency">₹</span>{{ d.price }}</div>
+            <div class="card-footer-row">
+              <a href="/cusdetails?pid={{ d.id }}" class="btn-details">Details →</a>
+              <button class="btn-save">♡</button>
+            </div>
+          </div>
+
+        </div>
+        {% empty %}
+        <div class="empty-state">
+          <span class="empty-icon">📦</span>
+          <p class="empty-text">No products available yet</p>
+        </div>
+        {% endfor %}
+      </div>
+    {% endblock content %}
+    </div>
+
+    <!-- FOOTER -->
+    <footer class="th-footer">
+      <div class="footer-grid">
+        <div>
+          <a href="/custhome" class="footer-logo">Tech<span>Hive</span></a>
+          <div class="footer-addr">
+            <p>A108 Adam Street, New York, NY 535022</p>
+            <p style="margin-top:10px;"><strong>Phone:</strong> +1 5589 55488 55</p>
+            <p><strong>Email:</strong> info@techhive.com</p>
+          </div>
+        </div>
+        <div>
+          <div class="footer-heading">Quick Links</div>
+          <div class="footer-links">
+            <a href="/custhome">Home</a>
+            <a href="/usertechnews">News</a>
+            <a href="/compare">Compare</a>
+            <a href="/qna">QnA</a>
+          </div>
+        </div>
+        <div>
+          <div class="footer-heading">Account</div>
+          <div class="footer-links">
+            <a href="/cart">My Cart</a>
+            <a href="/userreport">Reports</a>
+            <a href="/login">Logout</a>
+          </div>
+        </div>
+        <div>
+          <div class="footer-heading">Newsletter</div>
+          <p style="font-size:13px;color:var(--text-dim);line-height:1.7;margin-bottom:14px;">
+            Stay updated with the latest tech reviews and launches.
+          </p>
+          <form class="newsletter-form" onsubmit="return false;">
+            <input type="email" placeholder="your@email.com">
+            <button type="submit">Go</button>
+          </form>
+          <div class="social-links">
+            <a href="#">𝕏</a><a href="#">f</a><a href="#">◎</a><a href="#">in</a>
+          </div>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <p class="footer-copy">© 2025 <strong>TechHive</strong>. All rights reserved.</p>
+        <p class="footer-copy">Built with Django</p>
+      </div>
+    </footer>
+
+  </div><!-- /th-page -->
+
+  <a href="#" class="scroll-top" id="scrollTop">↑</a>
+
+  {% if msg %}
+  <script>
+    (function(){
+      const t=document.createElement('div');
+      t.className='th-toast';
+      t.textContent="{{msg}}";
+      document.body.appendChild(t);
+      setTimeout(()=>t.remove(),4000);
+    })();
+  </script>
+  {% endif %}
+
+  <script>
+    /* preloader */
+    window.addEventListener('load',()=>{
+      const p=document.getElementById('preloader');
+      if(p){p.classList.add('hidden');setTimeout(()=>p.remove(),600);}
+    });
+
+    /* cursor */
+    const cur=document.getElementById('cursor'),ring=document.getElementById('ring');
+    let mx=0,my=0,rx=0,ry=0;
+    document.addEventListener('mousemove',e=>{
+      mx=e.clientX;my=e.clientY;
+      cur.style.left=mx+'px';cur.style.top=my+'px';
+    });
+    document.querySelectorAll('a,button,.cat-pill,.product-card,.filter-btn').forEach(el=>{
+      el.addEventListener('mouseenter',()=>cur.classList.add('big'));
+      el.addEventListener('mouseleave',()=>cur.classList.remove('big'));
+    });
+    (function loop(){
+      rx+=(mx-rx)*.12;ry+=(my-ry)*.12;
+      ring.style.left=rx+'px';ring.style.top=ry+'px';
+      requestAnimationFrame(loop);
+    })();
+
+    /* scroll top */
+    const stb=document.getElementById('scrollTop');
+    window.addEventListener('scroll',()=>stb.classList.toggle('show',window.scrollY>300));
+    stb.addEventListener('click',e=>{e.preventDefault();window.scrollTo({top:0,behavior:'smooth'});});
+
+    /* count */
+    function updateCount(){
+      const all=[...document.querySelectorAll('.product-card')];
+      const vis=all.filter(c=>c.style.display!=='none').length;
+      const el=document.getElementById('productCount');
+      if(el) el.textContent=vis===all.length?all.length+' products':vis+' / '+all.length+' shown';
+    }
+    updateCount();
+
+    /* filter */
+    function filterBy(cat,btn){
+      if(btn){document.querySelectorAll('.filter-btn').forEach(b=>b.classList.remove('active'));btn.classList.add('active');}
+      document.querySelectorAll('.product-card').forEach(c=>{
+        c.style.display=(cat==='all'||c.dataset.category.toLowerCase().includes(cat.toLowerCase()))?'':'none';
+      });
+      updateCount();
+    }
+
+    /* search */
+    function filterProducts(){
+      const q=(document.getElementById('searchInput')?.value||'').toLowerCase().trim();
+      document.querySelectorAll('.product-card').forEach(c=>{
+        c.style.display=[c.dataset.name,c.dataset.company,c.dataset.category].join(' ').toLowerCase().includes(q)?'':'none';
+      });
+      document.querySelectorAll('.filter-btn').forEach(b=>b.classList.remove('active'));
+      updateCount();
+    }
+    document.getElementById('searchInput')?.addEventListener('keydown',e=>{if(e.key==='Enter')filterProducts();});
+
+    /* save */
+    document.querySelectorAll('.btn-save').forEach(btn=>{
+      btn.addEventListener('click',()=>{
+        const on=btn.textContent.trim()==='♥';
+        btn.textContent=on?'♡':'♥';
+        btn.classList.toggle('saved',!on);
+      });
+    });
+  </script>
+</body>
+</html>

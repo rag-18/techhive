@@ -1,0 +1,427 @@
+{% extends 'admin/adminhome.html' %}
+
+{% block hero %}{% endblock %}
+
+{% block content %}
+
+  <!-- PAGE HEADER -->
+  <div style="display:flex;justify-content:space-between;align-items:flex-end;
+              margin-bottom:48px;padding-bottom:32px;border-bottom:1px solid #1e1e1e;">
+    <div>
+      <div style="font-family:'JetBrains Mono',monospace;font-size:11px;
+                  letter-spacing:3px;text-transform:uppercase;color:#ff4757;
+                  display:flex;align-items:center;gap:10px;margin-bottom:12px;">
+        <span style="width:20px;height:1px;background:#ff4757;display:inline-block;"></span>
+        Admin Panel
+      </div>
+      <h1 style="font-family:'Bebas Neue',sans-serif;font-size:clamp(40px,6vw,72px);
+                 line-height:.9;color:#e8e4dc;letter-spacing:-1px;">
+        MANAGE <span style="color:#ff4757;">PRODUCTS</span>
+      </h1>
+    </div>
+    <div style="text-align:right;">
+      <div style="font-family:'JetBrains Mono',monospace;font-size:9px;
+                  letter-spacing:2px;text-transform:uppercase;color:#505050;margin-bottom:4px;">
+        Total Products
+      </div>
+      <div style="font-family:'Bebas Neue',sans-serif;font-size:40px;
+                  color:#ff4757;line-height:1;">{{ data|length }}</div>
+    </div>
+  </div>
+
+  <!-- ADD PRODUCT FORM -->
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:1px;
+              background:#1e1e1e;border:1px solid #1e1e1e;margin-bottom:64px;">
+
+    <!-- LEFT — form -->
+    <div style="background:#0f0f0f;padding:40px;border-right:1px solid #1e1e1e;">
+      <div style="font-family:'Bebas Neue',sans-serif;font-size:22px;
+                  color:#e8e4dc;letter-spacing:1px;margin-bottom:32px;
+                  padding-bottom:16px;border-bottom:1px solid #1e1e1e;">
+        Add New Product
+      </div>
+
+      {% if msg %}
+      <div style="font-family:'JetBrains Mono',monospace;font-size:10px;
+                  letter-spacing:1px;color:#39ff87;
+                  border:1px solid rgba(57,255,135,.3);
+                  background:rgba(57,255,135,.06);
+                  padding:12px 16px;margin-bottom:28px;">
+        ✓ {{ msg }}
+      </div>
+      {% endif %}
+
+      <form method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:24px 32px;">
+
+            <!-- name -->
+          <div style="display:flex;flex-direction:column;gap:8px;">
+            <label style="font-family:'JetBrains Mono',monospace;font-size:9px;
+                          letter-spacing:2px;text-transform:uppercase;color:#505050;">
+              Product Name
+            </label>
+            <input type="text" name="name" required
+                   style="background:transparent;border:none;border-bottom:1px solid #252525;
+                          color:#e8e4dc;font-family:'DM Sans',sans-serif;font-size:15px;
+                          padding:10px 0;outline:none;transition:border-color .2s;"
+                   onfocus="this.style.borderBottomColor='#ff4757'"
+                   onblur="this.style.borderBottomColor='#252525'">
+          </div>
+
+          <!-- price -->
+          <div style="display:flex;flex-direction:column;gap:8px;">
+            <label style="font-family:'JetBrains Mono',monospace;font-size:9px;
+                          letter-spacing:2px;text-transform:uppercase;color:#505050;">
+              Price (₹)
+            </label>
+            <input type="number" name="price" required
+                   style="background:transparent;border:none;border-bottom:1px solid #252525;
+                          color:#e8ff47;font-family:'Bebas Neue',sans-serif;font-size:22px;
+                          padding:10px 0;outline:none;transition:border-color .2s;"
+                   onfocus="this.style.borderBottomColor='#ff4757'"
+                   onblur="this.style.borderBottomColor='#252525'">
+          </div>
+
+          <!-- category -->
+          <div style="display:flex;flex-direction:column;gap:8px;">
+            <label style="font-family:'JetBrains Mono',monospace;font-size:9px;
+                          letter-spacing:2px;text-transform:uppercase;color:#505050;">
+              Category
+            </label>
+            <input type="text" name="category" required
+                   style="background:transparent;border:none;border-bottom:1px solid #252525;
+                          color:#e8e4dc;font-family:'DM Sans',sans-serif;font-size:15px;
+                          padding:10px 0;outline:none;transition:border-color .2s;"
+                   onfocus="this.style.borderBottomColor='#ff4757'"
+                   onblur="this.style.borderBottomColor='#252525'">
+          </div>
+
+          <!-- company -->
+          <div style="display:flex;flex-direction:column;gap:8px;">
+            <label style="font-family:'JetBrains Mono',monospace;font-size:9px;
+                          letter-spacing:2px;text-transform:uppercase;color:#505050;">
+              Company
+            </label>
+            <input type="text" name="company" required
+                   style="background:transparent;border:none;border-bottom:1px solid #252525;
+                          color:#e8e4dc;font-family:'DM Sans',sans-serif;font-size:15px;
+                          padding:10px 0;outline:none;transition:border-color .2s;"
+                   onfocus="this.style.borderBottomColor='#ff4757'"
+                   onblur="this.style.borderBottomColor='#252525'">
+          </div>
+
+          <!-- ram -->
+          <div style="display:flex;flex-direction:column;gap:8px;">
+            <label style="font-family:'JetBrains Mono',monospace;font-size:9px;
+                          letter-spacing:2px;text-transform:uppercase;color:#505050;">RAM</label>
+            <input type="text" name="ram" required placeholder="e.g. 8GB"
+                   style="background:transparent;border:none;border-bottom:1px solid #252525;
+                          color:#e8e4dc;font-family:'DM Sans',sans-serif;font-size:15px;
+                          padding:10px 0;outline:none;transition:border-color .2s;"
+                   onfocus="this.style.borderBottomColor='#ff4757'"
+                   onblur="this.style.borderBottomColor='#252525'">
+          </div>
+
+          <!-- processor -->
+          <div style="display:flex;flex-direction:column;gap:8px;">
+            <label style="font-family:'JetBrains Mono',monospace;font-size:9px;
+                          letter-spacing:2px;text-transform:uppercase;color:#505050;">Processor</label>
+            <input type="text" name="processor" required placeholder="e.g. Snapdragon 8 Gen 3"
+                   style="background:transparent;border:none;border-bottom:1px solid #252525;
+                          color:#e8e4dc;font-family:'DM Sans',sans-serif;font-size:15px;
+                          padding:10px 0;outline:none;transition:border-color .2s;"
+                   onfocus="this.style.borderBottomColor='#ff4757'"
+                   onblur="this.style.borderBottomColor='#252525'">
+          </div>
+
+          <!-- storage -->
+          <div style="display:flex;flex-direction:column;gap:8px;">
+            <label style="font-family:'JetBrains Mono',monospace;font-size:9px;
+                          letter-spacing:2px;text-transform:uppercase;color:#505050;">Storage</label>
+            <input type="text" name="storage" required placeholder="e.g. 256GB"
+                   style="background:transparent;border:none;border-bottom:1px solid #252525;
+                          color:#e8e4dc;font-family:'DM Sans',sans-serif;font-size:15px;
+                          padding:10px 0;outline:none;transition:border-color .2s;"
+                   onfocus="this.style.borderBottomColor='#ff4757'"
+                   onblur="this.style.borderBottomColor='#252525'">
+          </div>
+
+          <!-- display -->
+          <div style="display:flex;flex-direction:column;gap:8px;">
+            <label style="font-family:'JetBrains Mono',monospace;font-size:9px;
+                          letter-spacing:2px;text-transform:uppercase;color:#505050;">Display</label>
+            <input type="text" name="display" required placeholder="e.g. 6.7&quot; AMOLED"
+                   style="background:transparent;border:none;border-bottom:1px solid #252525;
+                          color:#e8e4dc;font-family:'DM Sans',sans-serif;font-size:15px;
+                          padding:10px 0;outline:none;transition:border-color .2s;"
+                   onfocus="this.style.borderBottomColor='#ff4757'"
+                   onblur="this.style.borderBottomColor='#252525'">
+          </div>
+
+          <!-- camera -->
+          <div style="display:flex;flex-direction:column;gap:8px;">
+            <label style="font-family:'JetBrains Mono',monospace;font-size:9px;
+                          letter-spacing:2px;text-transform:uppercase;color:#505050;">Camera</label>
+            <input type="text" name="camera" required placeholder="e.g. 50MP Triple"
+                   style="background:transparent;border:none;border-bottom:1px solid #252525;
+                          color:#e8e4dc;font-family:'DM Sans',sans-serif;font-size:15px;
+                          padding:10px 0;outline:none;transition:border-color .2s;"
+                   onfocus="this.style.borderBottomColor='#ff4757'"
+                   onblur="this.style.borderBottomColor='#252525'">
+          </div>
+
+          <!-- battery -->
+          <div style="display:flex;flex-direction:column;gap:8px;">
+            <label style="font-family:'JetBrains Mono',monospace;font-size:9px;
+                          letter-spacing:2px;text-transform:uppercase;color:#505050;">Battery</label>
+            <input type="text" name="battery" required placeholder="e.g. 5000mAh"
+                   style="background:transparent;border:none;border-bottom:1px solid #252525;
+                          color:#e8e4dc;font-family:'DM Sans',sans-serif;font-size:15px;
+                          padding:10px 0;outline:none;transition:border-color .2s;"
+                   onfocus="this.style.borderBottomColor='#ff4757'"
+                   onblur="this.style.borderBottomColor='#252525'">
+          </div>
+
+          <!-- warranty -->
+          <div style="display:flex;flex-direction:column;gap:8px;">
+            <label style="font-family:'JetBrains Mono',monospace;font-size:9px;
+                          letter-spacing:2px;text-transform:uppercase;color:#505050;">Warranty (Years)</label>
+            <input type="text" name="warranty" required placeholder="e.g. 1"
+                   style="background:transparent;border:none;border-bottom:1px solid #252525;
+                          color:#e8e4dc;font-family:'DM Sans',sans-serif;font-size:15px;
+                          padding:10px 0;outline:none;transition:border-color .2s;"
+                   onfocus="this.style.borderBottomColor='#ff4757'"
+                   onblur="this.style.borderBottomColor='#252525'">
+          </div>
+
+          <!-- description full width -->
+          <div style="grid-column:1/-1;display:flex;flex-direction:column;gap:8px;">
+            <label style="font-family:'JetBrains Mono',monospace;font-size:9px;
+                          letter-spacing:2px;text-transform:uppercase;color:#505050;">Description</label>
+            <textarea name="description" required rows="3"
+                      placeholder="Product description…"
+                      style="background:transparent;border:none;border-bottom:1px solid #252525;
+                             color:#e8e4dc;font-family:'DM Sans',sans-serif;font-size:15px;
+                             padding:10px 0;outline:none;resize:none;line-height:1.6;
+                             transition:border-color .2s;"
+                      onfocus="this.style.borderBottomColor='#ff4757'"
+                      onblur="this.style.borderBottomColor='#252525'"></textarea>
+          </div>
+
+          <!-- submit -->
+          <div style="grid-column:1/-1;margin-top:8px;">
+            <button type="submit"
+                    style="background:#ff4757;border:none;color:#fff;cursor:none;
+                           font-family:'JetBrains Mono',monospace;font-size:12px;
+                           letter-spacing:3px;text-transform:uppercase;padding:16px;
+                           font-weight:600;transition:background .2s;width:100%;"
+                    onmouseover="this.style.background='#e63946'"
+                    onmouseout="this.style.background='#ff4757'">
+              Add Product →
+            </button>
+          </div>
+
+        </div>
+      </form>
+    </div>
+
+    <!-- RIGHT — tips panel -->
+    <div style="background:#080808;padding:40px;
+                display:flex;flex-direction:column;gap:20px;justify-content:center;">
+      <div style="font-family:'JetBrains Mono',monospace;font-size:9px;
+                  letter-spacing:3px;text-transform:uppercase;color:#ff4757;
+                  margin-bottom:8px;">Product Guidelines</div>
+      {% for tip in "123" %}
+      <div style="display:flex;gap:16px;padding:20px;
+                  border:1px solid #1e1e1e;background:#0f0f0f;">
+        <div style="font-family:'Bebas Neue',sans-serif;font-size:32px;
+                    color:#1e1e1e;flex-shrink:0;line-height:1;">0{{ forloop.counter }}</div>
+        <div>
+          {% if forloop.counter == 1 %}
+          <div style="font-family:'Bebas Neue',sans-serif;font-size:17px;
+                      color:#e8e4dc;margin-bottom:4px;">Accurate Specs</div>
+          <div style="font-size:12px;color:#505050;line-height:1.6;">
+            Enter exact model specs so reviewers can write accurate reviews.
+          </div>
+          {% elif forloop.counter == 2 %}
+          <div style="font-family:'Bebas Neue',sans-serif;font-size:17px;
+                      color:#e8e4dc;margin-bottom:4px;">Add Images</div>
+          <div style="font-size:12px;color:#505050;line-height:1.6;">
+            After adding, upload product images via the Images button.
+          </div>
+          {% else %}
+          <div style="font-family:'Bebas Neue',sans-serif;font-size:17px;
+                      color:#e8e4dc;margin-bottom:4px;">Correct Pricing</div>
+          <div style="font-size:12px;color:#505050;line-height:1.6;">
+            Set accurate prices in INR — customers see this on product pages.
+          </div>
+          {% endif %}
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+
+  </div>
+
+  <!-- PRODUCT LIST -->
+  {% if data %}
+  <div style="font-family:'Bebas Neue',sans-serif;font-size:28px;
+              color:#e8e4dc;letter-spacing:1px;margin-bottom:24px;
+              display:flex;align-items:center;gap:14px;">
+    <span style="width:3px;height:26px;background:#ff4757;
+                 display:inline-block;flex-shrink:0;"></span>
+    All Products
+  </div>
+
+  <div style="display:flex;flex-direction:column;gap:1px;
+              background:#1e1e1e;border:1px solid #1e1e1e;margin-bottom:64px;">
+    {% for d in data %}
+    <div style="background:#0f0f0f;transition:background .2s;"
+         onmouseover="this.style.background='#111'"
+         onmouseout="this.style.background='#0f0f0f'">
+
+      <!-- collapsed row -->
+      <div style="display:grid;grid-template-columns:56px 1fr auto auto auto;
+                  align-items:center;cursor:pointer;position:relative;"
+           onclick="toggleProd({{ forloop.counter | safe }})">
+
+        <div style="display:flex;align-items:center;justify-content:center;
+                    height:100%;border-right:1px solid #1e1e1e;padding:20px 0;
+                    position:relative;">
+          <div id="pbar-{{ forloop.counter }}"
+               style="position:absolute;left:0;top:0;bottom:0;width:2px;
+                      background:#ff4757;transform:scaleY(0);transform-origin:top;
+                      transition:transform .3s;"></div>
+          <span style="font-family:'Bebas Neue',sans-serif;font-size:18px;color:#252525;">
+            {{ forloop.counter }}
+          </span>
+        </div>
+
+        <div style="padding:18px 24px;">
+          <div style="font-family:'Bebas Neue',sans-serif;font-size:20px;
+                      color:#e8e4dc;letter-spacing:.5px;margin-bottom:4px;">
+            {{ d.name }}
+          </div>
+          <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
+            <span style="font-family:'JetBrains Mono',monospace;font-size:9px;
+                         letter-spacing:2px;text-transform:uppercase;color:#ff4757;">
+              {{ d.company }}
+            </span>
+            <span style="font-family:'JetBrains Mono',monospace;font-size:9px;
+                         letter-spacing:1px;text-transform:uppercase;
+                         border:1px solid rgba(255,71,87,.2);color:#ff4757;
+                         padding:2px 8px;background:rgba(255,71,87,.06);">
+              {{ d.category }}
+            </span>
+          </div>
+        </div>
+
+        <!-- price -->
+        <div style="padding:18px 20px;border-left:1px solid #1e1e1e;text-align:right;">
+          <div style="font-family:'Bebas Neue',sans-serif;font-size:24px;
+                      color:#e8ff47;">₹{{ d.price }}</div>
+        </div>
+
+        <!-- images btn -->
+        <a href="/adminimages?pid={{ d.id }}"
+           style="padding:18px 20px;border-left:1px solid #1e1e1e;
+                  font-family:'JetBrains Mono',monospace;font-size:9px;
+                  letter-spacing:2px;text-transform:uppercase;
+                  color:#505050;text-decoration:none;white-space:nowrap;
+                  transition:color .2s;"
+           onclick="event.stopPropagation()"
+           onmouseover="this.style.color='#ff4757'"
+           onmouseout="this.style.color='#505050'">
+          🖼 Images
+        </a>
+
+        <!-- expand -->
+        <div id="parr-{{ forloop.counter }}"
+             style="padding:18px 20px;font-family:'JetBrains Mono',monospace;
+                    font-size:14px;color:#505050;border-left:1px solid #1e1e1e;
+                    transition:transform .3s;text-align:center;">▼</div>
+      </div>
+
+      <!-- expanded specs -->
+      <div id="ppanel-{{ forloop.counter }}" style="display:none;border-top:1px solid #1e1e1e;">
+        <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:1px;
+                    background:#1e1e1e;padding:0;">
+          {% for spec in "12345678" %}
+          <div style="background:#0a0a0a;padding:14px 18px;">
+            {% if forloop.counter == 1 %}
+            <div style="font-family:'JetBrains Mono',monospace;font-size:8px;
+                        letter-spacing:2px;text-transform:uppercase;color:#505050;margin-bottom:4px;">RAM</div>
+            <div style="font-size:13px;color:#e8e4dc;">{{ d.ram }}</div>
+            {% elif forloop.counter == 2 %}
+            <div style="font-family:'JetBrains Mono',monospace;font-size:8px;
+                        letter-spacing:2px;text-transform:uppercase;color:#505050;margin-bottom:4px;">Storage</div>
+            <div style="font-size:13px;color:#e8e4dc;">{{ d.storage }}</div>
+            {% elif forloop.counter == 3 %}
+            <div style="font-family:'JetBrains Mono',monospace;font-size:8px;
+                        letter-spacing:2px;text-transform:uppercase;color:#505050;margin-bottom:4px;">Processor</div>
+            <div style="font-size:13px;color:#e8e4dc;">{{ d.processor }}</div>
+            {% elif forloop.counter == 4 %}
+            <div style="font-family:'JetBrains Mono',monospace;font-size:8px;
+                        letter-spacing:2px;text-transform:uppercase;color:#505050;margin-bottom:4px;">Display</div>
+            <div style="font-size:13px;color:#e8e4dc;">{{ d.display }}</div>
+            {% elif forloop.counter == 5 %}
+            <div style="font-family:'JetBrains Mono',monospace;font-size:8px;
+                        letter-spacing:2px;text-transform:uppercase;color:#505050;margin-bottom:4px;">Camera</div>
+            <div style="font-size:13px;color:#e8e4dc;">{{ d.camera }}</div>
+            {% elif forloop.counter == 6 %}
+            <div style="font-family:'JetBrains Mono',monospace;font-size:8px;
+                        letter-spacing:2px;text-transform:uppercase;color:#505050;margin-bottom:4px;">Battery</div>
+            <div style="font-size:13px;color:#e8e4dc;">{{ d.battery }}</div>
+            {% elif forloop.counter == 7 %}
+            <div style="font-family:'JetBrains Mono',monospace;font-size:8px;
+                        letter-spacing:2px;text-transform:uppercase;color:#505050;margin-bottom:4px;">Warranty</div>
+            <div style="font-size:13px;color:#e8e4dc;">{{ d.warranty }} Y</div>
+            {% elif forloop.counter == 8 %}
+            <div style="font-family:'JetBrains Mono',monospace;font-size:8px;
+                        letter-spacing:2px;text-transform:uppercase;color:#505050;margin-bottom:4px;">Date Added</div>
+            <div style="font-size:13px;color:#e8e4dc;">{{ d.date }}</div>
+            {% endif %}
+          </div>
+          {% endfor %}
+        </div>
+
+        <!-- description + actions -->
+        <div style="padding:16px 24px;background:#080808;border-top:1px solid #1e1e1e;
+                    display:flex;justify-content:space-between;align-items:center;gap:16px;">
+          <p style="font-size:13px;color:#505050;margin:0;line-height:1.6;flex:1;">
+            {{ d.description }}
+          </p>
+          <a href="pdelete?pid={{ d.id }}"
+             style="font-family:'JetBrains Mono',monospace;font-size:10px;
+                    letter-spacing:2px;text-transform:uppercase;
+                    border:1px solid rgba(255,71,87,.4);color:#ff4757;
+                    padding:10px 20px;text-decoration:none;white-space:nowrap;
+                    background:rgba(255,71,87,.06);transition:all .2s;flex-shrink:0;"
+             onclick="event.stopPropagation()"
+             onmouseover="this.style.background='rgba(255,71,87,.15)'"
+             onmouseout="this.style.background='rgba(255,71,87,.06)'">
+            ✕ Delete
+          </a>
+        </div>
+      </div>
+
+    </div>
+    {% endfor %}
+  </div>
+  {% endif %}
+
+  <script>
+    function toggleProd(n) {
+      const panel = document.getElementById('ppanel-' + n);
+      const arrow = document.getElementById('parr-' + n);
+      const bar   = document.getElementById('pbar-' + n);
+      const open  = panel.style.display === 'block';
+      panel.style.display = open ? 'none' : 'block';
+      arrow.style.transform = open ? 'rotate(0deg)' : 'rotate(180deg)';
+      if (bar) bar.style.transform = open ? 'scaleY(0)' : 'scaleY(1)';
+    }
+  </script>
+
+{% endblock %}

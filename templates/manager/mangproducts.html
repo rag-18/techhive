@@ -1,0 +1,219 @@
+{% extends 'manager/manghome.html' %}
+
+{% block hero %}{% endblock %}
+
+{% block content %}
+
+  <!-- PAGE HEADER -->
+  <div style="display:flex;justify-content:space-between;align-items:flex-end;
+              margin-bottom:48px;padding-bottom:32px;border-bottom:1px solid #1e1e1e;">
+    <div>
+      <div style="font-family:'JetBrains Mono',monospace;font-size:11px;
+                  letter-spacing:3px;text-transform:uppercase;color:#a855f7;
+                  display:flex;align-items:center;gap:10px;margin-bottom:12px;">
+        <span style="width:20px;height:1px;background:#a855f7;display:inline-block;"></span>
+        Reviewer Panel
+      </div>
+      <h1 style="font-family:'Bebas Neue',sans-serif;font-size:clamp(40px,6vw,72px);
+                 line-height:.9;color:#e8e4dc;letter-spacing:-1px;">
+        ALL <span style="color:#a855f7;">PRODUCTS</span>
+      </h1>
+    </div>
+    <div style="text-align:right;">
+      <div style="font-family:'JetBrains Mono',monospace;font-size:9px;
+                  letter-spacing:2px;text-transform:uppercase;color:#505050;
+                  margin-bottom:4px;">Total Products</div>
+      <div style="font-family:'Bebas Neue',sans-serif;font-size:40px;
+                  color:#a855f7;line-height:1;">{{ data|length }}</div>
+    </div>
+  </div>
+
+  {% if data %}
+
+  <!-- PRODUCT LIST — single row per product -->
+  <div style="display:flex;flex-direction:column;gap:1px;
+              background:#1e1e1e;border:1px solid #1e1e1e;margin-bottom:64px;">
+
+    {% for d in data %}
+    <div style="background:#0f0f0f;transition:background .2s;"
+         onmouseover="this.style.background='#111111'"
+         onmouseout="this.style.background='#0f0f0f'">
+
+      <!-- collapsed row -->
+      <div style="display:grid;grid-template-columns:72px 1fr auto auto;
+                  align-items:center;gap:0;cursor:pointer;position:relative;"
+           onclick="toggleProduct({{ forloop.counter }})">
+
+        <!-- left accent + index -->
+        <div style="display:flex;align-items:center;justify-content:center;
+                    height:100%;border-right:1px solid #1e1e1e;padding:20px 0;
+                    position:relative;">
+          <div class="prod-bar-{{ forloop.counter }}"
+               style="position:absolute;left:0;top:0;bottom:0;width:2px;
+                      background:#a855f7;transform:scaleY(0);transform-origin:top;
+                      transition:transform .3s;"></div>
+          <span style="font-family:'Bebas Neue',sans-serif;font-size:20px;
+                       color:#252525;">{{ forloop.counter }}</span>
+        </div>
+
+        <!-- product name + meta -->
+        <div style="padding:20px 24px;">
+          <div style="font-family:'Bebas Neue',sans-serif;font-size:22px;
+                      color:#e8e4dc;letter-spacing:.5px;line-height:1;
+                      margin-bottom:6px;">{{ d.name }}</div>
+          <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
+            <span style="font-family:'JetBrains Mono',monospace;font-size:9px;
+                         letter-spacing:2px;text-transform:uppercase;color:#a855f7;">
+              {{ d.company }}
+            </span>
+            <span style="font-family:'JetBrains Mono',monospace;font-size:9px;
+                         letter-spacing:1px;text-transform:uppercase;
+                         border:1px solid rgba(168,85,247,.2);color:#a855f7;
+                         padding:2px 8px;background:rgba(168,85,247,.06);">
+              {{ d.category }}
+            </span>
+            <span style="font-family:'JetBrains Mono',monospace;font-size:9px;
+                         letter-spacing:1px;color:#505050;">
+              {{ d.date }}
+            </span>
+          </div>
+        </div>
+
+        <!-- price -->
+        <div style="padding:20px 24px;text-align:right;border-left:1px solid #1e1e1e;">
+          <div style="font-family:'Bebas Neue',sans-serif;font-size:26px;
+                      color:#e8ff47;letter-spacing:-1px;">
+            ₹{{ d.price }}
+          </div>
+        </div>
+
+        <!-- expand toggle -->
+        <div id="arrow-{{ forloop.counter }}"
+             style="padding:20px 24px;font-family:'JetBrains Mono',monospace;
+                    font-size:14px;color:#505050;border-left:1px solid #1e1e1e;
+                    transition:transform .3s;text-align:center;">
+          ▼
+        </div>
+
+      </div>
+
+      <!-- expanded specs panel -->
+      <div id="prod-{{ forloop.counter }}"
+           style="display:none;border-top:1px solid #1e1e1e;">
+
+        <div style="display:grid;grid-template-columns:200px 1fr;gap:1px;
+                    background:#1e1e1e;">
+
+          <!-- image col -->
+          <div style="background:#080808;display:flex;align-items:center;
+                      justify-content:center;padding:24px;min-height:200px;">
+            {% if d.image %}
+            <img src="/static/media/{{ d.image }}" alt="{{ d.name }}"
+                 style="width:100%;max-height:180px;object-fit:contain;
+                        filter:brightness(.9);">
+            {% else %}
+            <div style="font-family:'JetBrains Mono',monospace;font-size:9px;
+                        letter-spacing:2px;text-transform:uppercase;color:#252525;">
+              No Image
+            </div>
+            {% endif %}
+          </div>
+
+          <!-- specs grid -->
+          <div style="background:#0f0f0f;padding:28px;
+                      display:grid;grid-template-columns:1fr 1fr;gap:0;
+                      background:#0a0a0a;">
+
+            {% for spec in "12345678" %}
+            <div style="padding:12px 16px;border-bottom:1px solid #1a1a1a;
+                        {% if forloop.counter|divisibleby:2 %}border-left:1px solid #1a1a1a;{% endif %}
+                        display:flex;flex-direction:column;gap:4px;">
+              {% if forloop.counter == 1 %}
+              <span style="font-family:'JetBrains Mono',monospace;font-size:8px;
+                           letter-spacing:2px;text-transform:uppercase;color:#505050;">RAM</span>
+              <span style="font-size:14px;color:#e8e4dc;">{{ d.ram }}</span>
+              {% elif forloop.counter == 2 %}
+              <span style="font-family:'JetBrains Mono',monospace;font-size:8px;
+                           letter-spacing:2px;text-transform:uppercase;color:#505050;">Storage</span>
+              <span style="font-size:14px;color:#e8e4dc;">{{ d.storage }}</span>
+              {% elif forloop.counter == 3 %}
+              <span style="font-family:'JetBrains Mono',monospace;font-size:8px;
+                           letter-spacing:2px;text-transform:uppercase;color:#505050;">Processor</span>
+              <span style="font-size:14px;color:#e8e4dc;">{{ d.processor }}</span>
+              {% elif forloop.counter == 4 %}
+              <span style="font-family:'JetBrains Mono',monospace;font-size:8px;
+                           letter-spacing:2px;text-transform:uppercase;color:#505050;">Display</span>
+              <span style="font-size:14px;color:#e8e4dc;">{{ d.display }}</span>
+              {% elif forloop.counter == 5 %}
+              <span style="font-family:'JetBrains Mono',monospace;font-size:8px;
+                           letter-spacing:2px;text-transform:uppercase;color:#505050;">Camera</span>
+              <span style="font-size:14px;color:#e8e4dc;">{{ d.camera }}</span>
+              {% elif forloop.counter == 6 %}
+              <span style="font-family:'JetBrains Mono',monospace;font-size:8px;
+                           letter-spacing:2px;text-transform:uppercase;color:#505050;">Battery</span>
+              <span style="font-size:14px;color:#e8e4dc;">{{ d.battery }}</span>
+              {% elif forloop.counter == 7 %}
+              <span style="font-family:'JetBrains Mono',monospace;font-size:8px;
+                           letter-spacing:2px;text-transform:uppercase;color:#505050;">Warranty</span>
+              <span style="font-size:14px;color:#e8e4dc;">{{ d.warranty }} Y</span>
+              {% elif forloop.counter == 8 %}
+              <span style="font-family:'JetBrains Mono',monospace;font-size:8px;
+                           letter-spacing:2px;text-transform:uppercase;color:#505050;">Description</span>
+              <span style="font-size:13px;color:#909090;line-height:1.5;">{{ d.description|truncatewords:12 }}</span>
+              {% endif %}
+            </div>
+            {% endfor %}
+
+          </div>
+        </div>
+
+        <!-- action bar -->
+        <div style="padding:16px 24px;background:#080808;
+                    display:flex;justify-content:flex-end;gap:12px;
+                    border-top:1px solid #1e1e1e;">
+          <a href="/mangreview"
+             style="font-family:'JetBrains Mono',monospace;font-size:10px;
+                    letter-spacing:2px;text-transform:uppercase;
+                    background:#a855f7;color:#fff;padding:10px 24px;
+                    text-decoration:none;transition:background .2s;"
+             onmouseover="this.style.background='#9333ea'"
+             onmouseout="this.style.background='#a855f7'">
+            Write Review →
+          </a>
+        </div>
+
+      </div>
+
+    </div>
+    {% endfor %}
+
+  </div>
+
+  {% else %}
+
+  <div style="display:flex;flex-direction:column;align-items:center;gap:16px;
+              padding:100px 40px;border:1px solid #1e1e1e;background:#0f0f0f;
+              margin-bottom:64px;">
+    <span style="font-size:48px;opacity:.3;">📦</span>
+    <p style="font-family:'JetBrains Mono',monospace;font-size:11px;
+              letter-spacing:2px;text-transform:uppercase;color:#505050;">
+      No products available yet
+    </p>
+  </div>
+
+  {% endif %}
+
+  <script>
+    function toggleProduct(n) {
+      const panel = document.getElementById('prod-' + n);
+      const arrow = document.getElementById('arrow-' + n);
+      const bar   = document.querySelector('.prod-bar-' + n);
+      const open  = panel.style.display === 'block';
+
+      panel.style.display = open ? 'none' : 'block';
+      arrow.style.transform = open ? 'rotate(0deg)' : 'rotate(180deg)';
+      if (bar) bar.style.transform = open ? 'scaleY(0)' : 'scaleY(1)';
+    }
+  </script>
+
+{% endblock %}

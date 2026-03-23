@@ -1,0 +1,44 @@
+{% extends 'admin/adminhome.html' %}
+
+{% block content %}
+<section>
+    <div class="container mt-5 mb-5">
+        <div class="row justify-content-center">
+            <div class="col-md-8">
+                <center><h1 class="mb-5">Add Images</h1></center>
+                <form method="post" enctype="multipart/form-data">
+                    {% csrf_token %}
+                    <div class="form-group">
+                        <label for="name">{{ product.name }} Images</label>
+                        <input type="file" class="form-control" id="name" name="name" required>
+                    </div>
+
+
+                    <center><button type="submit" class="btn btn-secondary mt-5 w-75">Add Image</button></center>
+                </form>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section >
+    <div class="container" data-aos="fade-up" data-aos-delay="100">
+        <div class="row gy-4">
+          {% for d in data %}
+                <div class="col-lg-4" data-aos="zoom-in" data-aos-delay="200">
+                  
+                    <div class="service-item">
+                        
+                        <div id="details"{{ d.id }} class="details" >
+                         <img width="50%" src="../static/media/{{ d.image }}" alt="">
+                        </div>
+                    </div>
+                    <center><a href="pdeleteimg?pid={{ d.id }}" class="btn btn-outline-danger" style="font-size: 1rem; padding: 10px;"><i class="bi bi-trash"></i> </a></center> 
+                </div><!-- End Service Item -->
+                {% endfor %}
+        </div>
+
+    </div>
+</section>
+
+{% endblock %}

@@ -1,0 +1,342 @@
+{% extends 'admin/adminhome.html' %}
+
+{% block hero %}{% endblock %}
+
+{% block content %}
+
+  <!-- PAGE HEADER -->
+  <div style="display:flex;justify-content:space-between;align-items:flex-end;
+              margin-bottom:48px;padding-bottom:32px;border-bottom:1px solid #1e1e1e;">
+    <div>
+      <div style="font-family:'JetBrains Mono',monospace;font-size:11px;
+                  letter-spacing:3px;text-transform:uppercase;color:#ff4757;
+                  display:flex;align-items:center;gap:10px;margin-bottom:12px;">
+        <span style="width:20px;height:1px;background:#ff4757;display:inline-block;"></span>
+        Admin Panel
+      </div>
+      <h1 style="font-family:'Bebas Neue',sans-serif;font-size:clamp(40px,6vw,72px);
+                 line-height:.9;color:#e8e4dc;letter-spacing:-1px;">
+        MANAGE <span style="color:#ff4757;">USERS</span>
+      </h1>
+    </div>
+
+    <!-- type switcher -->
+    <form method="get" style="display:flex;gap:1px;background:#1e1e1e;border:1px solid #1e1e1e;">
+      <button type="submit" name="user_type" value="customer"
+              style="font-family:'JetBrains Mono',monospace;font-size:10px;
+                     letter-spacing:2px;text-transform:uppercase;
+                     padding:12px 28px;border:none;cursor:none;transition:all .2s;
+                     {% if request.GET.user_type == 'reviewer' %}
+                       background:#0f0f0f;color:#505050;
+                     {% else %}
+                       background:rgba(0,212,255,.1);color:#00d4ff;border-top:2px solid #00d4ff;
+                     {% endif %}">
+        Customers
+      </button>
+      <button type="submit" name="user_type" value="reviewer"
+              style="font-family:'JetBrains Mono',monospace;font-size:10px;
+                     letter-spacing:2px;text-transform:uppercase;
+                     padding:12px 28px;border:none;cursor:none;transition:all .2s;
+                     {% if request.GET.user_type == 'reviewer' %}
+                       background:rgba(168,85,247,.1);color:#a855f7;border-top:2px solid #a855f7;
+                     {% else %}
+                       background:#0f0f0f;color:#505050;
+                     {% endif %}">
+        Reviewers
+      </button>
+    </form>
+  </div>
+
+  {% if request.GET.user_type == 'reviewer' %}
+
+    <!-- ── REVIEWERS TABLE ── -->
+    {% if review %}
+    <div style="margin-bottom:16px;display:flex;justify-content:space-between;align-items:center;">
+      <div style="font-family:'Bebas Neue',sans-serif;font-size:28px;
+                  color:#e8e4dc;letter-spacing:1px;
+                  display:flex;align-items:center;gap:14px;">
+        <span style="width:3px;height:26px;background:#a855f7;
+                     display:inline-block;flex-shrink:0;"></span>
+        Reviewers
+      </div>
+      <div style="font-family:'JetBrains Mono',monospace;font-size:9px;
+                  letter-spacing:2px;text-transform:uppercase;color:#505050;">
+        {{ review|length }} reviewer{% if review|length != 1 %}s{% endif %}
+      </div>
+    </div>
+
+    <!-- header row -->
+    <div style="display:grid;grid-template-columns:48px 140px 1fr 160px 120px 72px 100px 120px;width:100%;overflow:hidden;
+                gap:1px;background:#1e1e1e;border:1px solid #1e1e1e;
+                margin-bottom:64px;">
+
+      <div style="background:#161616;padding:12px 16px;
+                  font-family:'JetBrains Mono',monospace;font-size:8px;
+                  letter-spacing:2px;text-transform:uppercase;color:#505050;">#</div>
+      <div style="background:#161616;padding:12px 16px;font-family:'JetBrains Mono',monospace;font-size:8px;letter-spacing:2px;text-transform:uppercase;color:#b0b0b0;">Username</div>
+      <div style="background:#161616;padding:12px 16px;font-family:'JetBrains Mono',monospace;font-size:8px;letter-spacing:2px;text-transform:uppercase;color:#b0b0b0;">Email</div>
+      <div style="background:#161616;padding:12px 16px;font-family:'JetBrains Mono',monospace;font-size:8px;letter-spacing:2px;text-transform:uppercase;color:#b0b0b0;">Address</div>
+      <div style="background:#161616;padding:12px 16px;font-family:'JetBrains Mono',monospace;font-size:8px;letter-spacing:2px;text-transform:uppercase;color:#b0b0b0;">Phone</div>
+      <div style="background:#161616;padding:12px 16px;font-family:'JetBrains Mono',monospace;font-size:8px;letter-spacing:2px;text-transform:uppercase;color:#b0b0b0;">Image</div>
+      <div style="background:#161616;padding:12px 16px;font-family:'JetBrains Mono',monospace;font-size:8px;letter-spacing:2px;text-transform:uppercase;color:#b0b0b0;">Status</div>
+      <div style="background:#161616;padding:12px 16px;font-family:'JetBrains Mono',monospace;font-size:8px;letter-spacing:2px;text-transform:uppercase;color:#b0b0b0;">Action</div>
+
+      {% for d in review %}
+      <!-- index -->
+      <div style="background:#0f0f0f;padding:16px;display:flex;align-items:center;
+                  justify-content:center;border-top:1px solid #1a1a1a;">
+        <span style="font-family:'Bebas Neue',sans-serif;font-size:16px;color:#252525;">
+          {{ forloop.counter }}
+        </span>
+      </div>
+
+      <!-- username -->
+      <div style="background:#0f0f0f;padding:16px;display:flex;align-items:center;
+                  border-top:1px solid #1a1a1a;">
+        <span style="font-family:'JetBrains Mono',monospace;font-size:10px;
+                     letter-spacing:1px;color:#a855f7;">{{ d.username }}</span>
+      </div>
+
+      <!-- email -->
+      <div style="background:#0f0f0f;padding:16px;display:flex;align-items:center;
+                  border-top:1px solid #1a1a1a;">
+        <span style="font-size:13px;color:#909090;">{{ d.email }}</span>
+      </div>
+
+      <!-- address -->
+      <div style="background:#0f0f0f;padding:16px;display:flex;align-items:center;
+                  border-top:1px solid #1a1a1a;">
+        <span style="font-size:12px;color:#505050;line-height:1.4;">{{ d.address }}</span>
+      </div>
+
+      <!-- phone -->
+      <div style="background:#0f0f0f;padding:16px;display:flex;align-items:center;
+                  border-top:1px solid #1a1a1a;">
+        <span style="font-family:'JetBrains Mono',monospace;font-size:10px;color:#505050;">
+          {{ d.phone }}
+        </span>
+      </div>
+
+      <!-- image -->
+      <div style="background:#0f0f0f;padding:12px;display:flex;align-items:center;
+                  justify-content:center;border-top:1px solid #1a1a1a;">
+        {% if d.image %}
+        <img src="/static/media/{{ d.image }}"
+             style="width:44px;height:44px;border-radius:50%;
+                    object-fit:cover;border:2px solid #252525;">
+        {% else %}
+        <div style="width:44px;height:44px;border-radius:50%;
+                    background:#161616;border:1px solid #252525;
+                    display:flex;align-items:center;justify-content:center;
+                    font-family:'Bebas Neue',sans-serif;font-size:18px;color:#a855f7;">
+          {{ d.username|first|upper }}
+        </div>
+        {% endif %}
+      </div>
+
+      <!-- status badge -->
+      <div style="background:#0f0f0f;padding:16px;display:flex;align-items:center;
+                  border-top:1px solid #1a1a1a;">
+        {% if d.user.is_active %}
+        <span style="font-family:'JetBrains Mono',monospace;font-size:8px;
+                     letter-spacing:2px;text-transform:uppercase;
+                     border:1px solid rgba(57,255,135,.35);color:#39ff87;
+                     padding:4px 10px;background:rgba(57,255,135,.06);">Active</span>
+        {% else %}
+        <span style="font-family:'JetBrains Mono',monospace;font-size:8px;
+                     letter-spacing:2px;text-transform:uppercase;
+                     border:1px solid rgba(255,71,87,.35);color:#ff4757;
+                     padding:4px 10px;background:rgba(255,71,87,.06);">Inactive</span>
+        {% endif %}
+      </div>
+
+      <!-- toggle action -->
+      <div style="background:#0f0f0f;padding:12px 16px;display:flex;align-items:center;
+                  border-top:1px solid #1a1a1a;">
+        {% if d.user.is_active %}
+        <a href="toggleactive?uid={{ d.user.id }}"
+           style="font-family:'JetBrains Mono',monospace;font-size:8px;
+                  letter-spacing:2px;text-transform:uppercase;
+                  border:1px solid rgba(255,71,87,.4);color:#ff4757;
+                  padding:6px 12px;text-decoration:none;
+                  background:rgba(255,71,87,.06);transition:all .2s;white-space:nowrap;"
+           onmouseover="this.style.background='rgba(255,71,87,.15)'"
+           onmouseout="this.style.background='rgba(255,71,87,.06)'">
+          Deactivate
+        </a>
+        {% else %}
+        <a href="toggleactive?uid={{ d.user.id }}"
+           style="font-family:'JetBrains Mono',monospace;font-size:8px;
+                  letter-spacing:2px;text-transform:uppercase;
+                  border:1px solid rgba(57,255,135,.4);color:#39ff87;
+                  padding:6px 12px;text-decoration:none;
+                  background:rgba(57,255,135,.06);transition:all .2s;white-space:nowrap;"
+           onmouseover="this.style.background='rgba(57,255,135,.15)'"
+           onmouseout="this.style.background='rgba(57,255,135,.06)'">
+          Activate
+        </a>
+        {% endif %}
+      </div>
+      {% endfor %}
+
+    </div>
+    {% else %}
+    <div style="display:flex;flex-direction:column;align-items:center;gap:16px;
+                padding:80px 40px;border:1px solid #1e1e1e;background:#0f0f0f;
+                margin-bottom:64px;">
+      <span style="font-size:48px;opacity:.3;">✍️</span>
+      <p style="font-family:'JetBrains Mono',monospace;font-size:11px;
+                letter-spacing:2px;text-transform:uppercase;color:#505050;">
+        No reviewers registered yet
+      </p>
+    </div>
+    {% endif %}
+
+  {% else %}
+
+    <!-- ── CUSTOMERS TABLE ── -->
+    {% if users %}
+    <div style="margin-bottom:16px;display:flex;justify-content:space-between;align-items:center;">
+      <div style="font-family:'Bebas Neue',sans-serif;font-size:28px;
+                  color:#e8e4dc;letter-spacing:1px;
+                  display:flex;align-items:center;gap:14px;">
+        <span style="width:3px;height:26px;background:#00d4ff;
+                     display:inline-block;flex-shrink:0;"></span>
+        Customers
+      </div>
+      <div style="font-family:'JetBrains Mono',monospace;font-size:9px;
+                  letter-spacing:2px;text-transform:uppercase;color:#505050;">
+        {{ users|length }} customer{% if users|length != 1 %}s{% endif %}
+      </div>
+    </div>
+
+    <div style="display:grid;grid-template-columns:48px 140px 1fr 160px 120px 72px 100px 120px;width:100%;overflow:hidden;
+                gap:1px;background:#1e1e1e;border:1px solid #1e1e1e;
+                margin-bottom:64px;">
+
+      <!-- header -->
+      <div style="background:#161616;padding:12px 16px;
+                  font-family:'JetBrains Mono',monospace;font-size:8px;
+                  letter-spacing:2px;text-transform:uppercase;color:#505050;">#</div>
+      <div style="background:#161616;padding:12px 16px;font-family:'JetBrains Mono',monospace;font-size:8px;letter-spacing:2px;text-transform:uppercase;color:#b0b0b0;">Username</div>
+      <div style="background:#161616;padding:12px 16px;font-family:'JetBrains Mono',monospace;font-size:8px;letter-spacing:2px;text-transform:uppercase;color:#b0b0b0;">Email</div>
+      <div style="background:#161616;padding:12px 16px;font-family:'JetBrains Mono',monospace;font-size:8px;letter-spacing:2px;text-transform:uppercase;color:#b0b0b0;">Address</div>
+      <div style="background:#161616;padding:12px 16px;font-family:'JetBrains Mono',monospace;font-size:8px;letter-spacing:2px;text-transform:uppercase;color:#b0b0b0;">Phone</div>
+      <div style="background:#161616;padding:12px 16px;font-family:'JetBrains Mono',monospace;font-size:8px;letter-spacing:2px;text-transform:uppercase;color:#b0b0b0;">Image</div>
+      <div style="background:#161616;padding:12px 16px;font-family:'JetBrains Mono',monospace;font-size:8px;letter-spacing:2px;text-transform:uppercase;color:#b0b0b0;">Status</div>
+      <div style="background:#161616;padding:12px 16px;font-family:'JetBrains Mono',monospace;font-size:8px;letter-spacing:2px;text-transform:uppercase;color:#b0b0b0;">Action</div>
+
+      {% for d in users %}
+      <!-- index -->
+      <div style="background:#0f0f0f;padding:16px;display:flex;align-items:center;
+                  justify-content:center;border-top:1px solid #1a1a1a;">
+        <span style="font-family:'Bebas Neue',sans-serif;font-size:16px;color:#252525;">
+          {{ forloop.counter }}
+        </span>
+      </div>
+
+      <!-- username -->
+      <div style="background:#0f0f0f;padding:16px;display:flex;align-items:center;
+                  border-top:1px solid #1a1a1a;">
+        <span style="font-family:'JetBrains Mono',monospace;font-size:10px;
+                     letter-spacing:1px;color:#00d4ff;">{{ d.username }}</span>
+      </div>
+
+      <!-- email -->
+      <div style="background:#0f0f0f;padding:16px;display:flex;align-items:center;
+                  border-top:1px solid #1a1a1a;">
+        <span style="font-size:13px;color:#909090;">{{ d.email }}</span>
+      </div>
+
+      <!-- address -->
+      <div style="background:#0f0f0f;padding:16px;display:flex;align-items:center;
+                  border-top:1px solid #1a1a1a;">
+        <span style="font-size:12px;color:#505050;line-height:1.4;">{{ d.address }}</span>
+      </div>
+
+      <!-- phone -->
+      <div style="background:#0f0f0f;padding:16px;display:flex;align-items:center;
+                  border-top:1px solid #1a1a1a;">
+        <span style="font-family:'JetBrains Mono',monospace;font-size:10px;color:#505050;">
+          {{ d.phone }}
+        </span>
+      </div>
+
+      <!-- image -->
+      <div style="background:#0f0f0f;padding:12px;display:flex;align-items:center;
+                  justify-content:center;border-top:1px solid #1a1a1a;">
+        {% if d.image %}
+        <img src="/static/media/{{ d.image }}"
+             style="width:44px;height:44px;border-radius:50%;
+                    object-fit:cover;border:2px solid #252525;">
+        {% else %}
+        <div style="width:44px;height:44px;border-radius:50%;
+                    background:#161616;border:1px solid #252525;
+                    display:flex;align-items:center;justify-content:center;
+                    font-family:'Bebas Neue',sans-serif;font-size:18px;color:#00d4ff;">
+          {{ d.username|first|upper }}
+        </div>
+        {% endif %}
+      </div>
+
+      <!-- status -->
+      <div style="background:#0f0f0f;padding:16px;display:flex;align-items:center;
+                  border-top:1px solid #1a1a1a;">
+        {% if d.user.is_active %}
+        <span style="font-family:'JetBrains Mono',monospace;font-size:8px;
+                     letter-spacing:2px;text-transform:uppercase;
+                     border:1px solid rgba(57,255,135,.35);color:#39ff87;
+                     padding:4px 10px;background:rgba(57,255,135,.06);">Active</span>
+        {% else %}
+        <span style="font-family:'JetBrains Mono',monospace;font-size:8px;
+                     letter-spacing:2px;text-transform:uppercase;
+                     border:1px solid rgba(255,71,87,.35);color:#ff4757;
+                     padding:4px 10px;background:rgba(255,71,87,.06);">Inactive</span>
+        {% endif %}
+      </div>
+
+      <!-- toggle action -->
+      <div style="background:#0f0f0f;padding:12px 16px;display:flex;align-items:center;
+                  border-top:1px solid #1a1a1a;">
+        {% if d.user.is_active %}
+        <a href="toggleactive?uid={{ d.user.id }}"
+           style="font-family:'JetBrains Mono',monospace;font-size:8px;
+                  letter-spacing:2px;text-transform:uppercase;
+                  border:1px solid rgba(255,71,87,.4);color:#ff4757;
+                  padding:6px 12px;text-decoration:none;
+                  background:rgba(255,71,87,.06);transition:all .2s;white-space:nowrap;"
+           onmouseover="this.style.background='rgba(255,71,87,.15)'"
+           onmouseout="this.style.background='rgba(255,71,87,.06)'">
+          Deactivate
+        </a>
+        {% else %}
+        <a href="toggleactive?uid={{ d.user.id }}"
+           style="font-family:'JetBrains Mono',monospace;font-size:8px;
+                  letter-spacing:2px;text-transform:uppercase;
+                  border:1px solid rgba(57,255,135,.4);color:#39ff87;
+                  padding:6px 12px;text-decoration:none;
+                  background:rgba(57,255,135,.06);transition:all .2s;white-space:nowrap;"
+           onmouseover="this.style.background='rgba(57,255,135,.15)'"
+           onmouseout="this.style.background='rgba(57,255,135,.06)'">
+          Activate
+        </a>
+        {% endif %}
+      </div>
+      {% endfor %}
+
+    </div>
+    {% else %}
+    <div style="display:flex;flex-direction:column;align-items:center;gap:16px;
+                padding:80px 40px;border:1px solid #1e1e1e;background:#0f0f0f;
+                margin-bottom:64px;">
+      <span style="font-size:48px;opacity:.3;">👥</span>
+      <p style="font-family:'JetBrains Mono',monospace;font-size:11px;
+                letter-spacing:2px;text-transform:uppercase;color:#505050;">
+        No customers registered yet
+      </p>
+    </div>
+    {% endif %}
+
+  {% endif %}
+
+{% endblock %}

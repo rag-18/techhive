@@ -1,0 +1,193 @@
+{% extends 'customer/custhome.html' %}
+
+{% block hero %}{% endblock %}
+
+{% block content %}
+
+  <!-- PAGE HEADER -->
+  <div style="display:flex;justify-content:space-between;align-items:flex-end;
+              margin-bottom:48px;padding-bottom:32px;border-bottom:1px solid #1e1e1e;">
+    <div>
+      <div style="font-family:'JetBrains Mono',monospace;font-size:11px;
+                  letter-spacing:3px;text-transform:uppercase;color:#00d4ff;
+                  display:flex;align-items:center;gap:10px;margin-bottom:12px;">
+        <span style="width:20px;height:1px;background:#00d4ff;display:inline-block;"></span>
+        Community
+      </div>
+      <h1 style="font-family:'Bebas Neue',sans-serif;font-size:clamp(40px,6vw,72px);
+                 line-height:.9;color:#e8e4dc;letter-spacing:-1px;">
+        Q <span style="color:#00d4ff;">&</span> A
+      </h1>
+    </div>
+    <p style="font-family:'JetBrains Mono',monospace;font-size:10px;
+              letter-spacing:2px;text-transform:uppercase;color:#505050;
+              text-align:right;line-height:1.8;">
+      {{ data|length }} question{% if data|length != 1 %}s{% endif %}
+    </p>
+  </div>
+
+  <!-- ASK FORM -->
+  <div style="border:1px solid #1e1e1e;margin-bottom:48px;background:#0f0f0f;">
+    <div style="padding:20px 28px;background:#161616;border-bottom:1px solid #1e1e1e;
+                display:flex;align-items:center;gap:12px;">
+      <span style="width:3px;height:20px;background:#00d4ff;display:inline-block;"></span>
+      <span style="font-family:'Bebas Neue',sans-serif;font-size:20px;
+                   color:#e8e4dc;letter-spacing:1px;">Ask a Question</span>
+    </div>
+    <div style="padding:28px;">
+      <form method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+        <textarea name="question" required rows="3"
+                  placeholder="Type your question here..."
+                  style="width:100%;background:#161616;border:1px solid #252525;
+                         color:#e8e4dc;font-family:'DM Sans',sans-serif;font-size:14px;
+                         padding:16px 18px;outline:none;resize:vertical;
+                         line-height:1.7;margin-bottom:14px;
+                         transition:border-color .2s;box-sizing:border-box;"
+                  onfocus="this.style.borderColor='#00d4ff'"
+                  onblur="this.style.borderColor='#252525'"></textarea>
+        <div style="display:flex;justify-content:flex-end;">
+          <button type="submit"
+                  style="background:#00d4ff;border:none;color:#080808;cursor:none;
+                         font-family:'JetBrains Mono',monospace;font-size:11px;
+                         letter-spacing:2px;text-transform:uppercase;
+                         padding:14px 36px;font-weight:500;transition:background .2s;"
+                  onmouseover="this.style.background='#00bcf0'"
+                  onmouseout="this.style.background='#00d4ff'">
+            Post Question →
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Q&A LIST -->
+  {% if data %}
+  <div style="display:flex;flex-direction:column;gap:1px;background:#1e1e1e;
+              border:1px solid #1e1e1e;margin-bottom:64px;">
+
+    {% for d in data %}
+    <div style="background:#0f0f0f;transition:background .2s;"
+         onmouseover="this.style.background='#121212'"
+         onmouseout="this.style.background='#0f0f0f'">
+
+      <!-- QUESTION ROW -->
+      <div style="display:flex;gap:20px;padding:28px 28px 20px;
+                  border-bottom:{% if d.answer %}1px solid #1a1a1a{% else %}none{% endif %};">
+
+        <!-- number -->
+        <div style="font-family:'Bebas Neue',sans-serif;font-size:32px;
+                    color:#252525;line-height:1;flex-shrink:0;min-width:36px;">
+          {{ forloop.counter }}
+        </div>
+
+        <div style="flex:1;">
+          <!-- user info -->
+          <div style="display:flex;align-items:center;gap:12px;margin-bottom:14px;">
+            {% if d.user.image %}
+            <img src="/static/media/{{ d.user.image }}"
+                 style="width:36px;height:36px;border-radius:50%;object-fit:cover;
+                        border:1px solid #252525;flex-shrink:0;">
+            {% else %}
+            <div style="width:36px;height:36px;border-radius:50%;background:#161616;
+                        border:1px solid #252525;display:flex;align-items:center;
+                        justify-content:center;font-family:'Bebas Neue',sans-serif;
+                        font-size:16px;color:#505050;flex-shrink:0;">
+              {{ d.user.username|first|upper }}
+            </div>
+            {% endif %}
+            <div>
+              <div style="font-family:'JetBrains Mono',monospace;font-size:10px;
+                          letter-spacing:2px;text-transform:uppercase;color:#00d4ff;">
+                {{ d.user.username }}
+              </div>
+              <div style="font-family:'JetBrains Mono',monospace;font-size:9px;
+                          color:#505050;margin-top:2px;">{{ d.date }}</div>
+            </div>
+            <!-- unanswered badge -->
+            {% if not d.answer %}
+            <span style="margin-left:auto;font-family:'JetBrains Mono',monospace;
+                         font-size:8px;letter-spacing:2px;text-transform:uppercase;
+                         border:1px solid rgba(255,71,87,.3);color:#ff4757;
+                         padding:3px 10px;background:rgba(255,71,87,.06);">
+              Awaiting Answer
+            </span>
+            {% else %}
+            <span style="margin-left:auto;font-family:'JetBrains Mono',monospace;
+                         font-size:8px;letter-spacing:2px;text-transform:uppercase;
+                         border:1px solid rgba(57,255,135,.3);color:#39ff87;
+                         padding:3px 10px;background:rgba(57,255,135,.06);">
+              Answered
+            </span>
+            {% endif %}
+          </div>
+
+          <!-- question text -->
+          <p style="font-size:15px;color:#e8e4dc;line-height:1.7;margin:0;">
+            {{ d.question }}
+          </p>
+        </div>
+      </div>
+
+      <!-- ANSWER ROW -->
+      {% if d.answer %}
+      <div style="display:flex;gap:20px;padding:20px 28px 28px;
+                  background:rgba(0,212,255,.03);
+                  border-left:3px solid #00d4ff;margin-left:56px;">
+
+        <div style="flex:1;">
+          <!-- reviewer info -->
+          <div style="display:flex;align-items:center;gap:12px;margin-bottom:14px;">
+            {% if d.review.image %}
+            <img src="/static/media/{{ d.review.image }}"
+                 style="width:32px;height:32px;border-radius:50%;object-fit:cover;
+                        border:1px solid rgba(0,212,255,.3);flex-shrink:0;">
+            {% else %}
+            <div style="width:32px;height:32px;border-radius:50%;
+                        background:rgba(0,212,255,.08);
+                        border:1px solid rgba(0,212,255,.3);display:flex;
+                        align-items:center;justify-content:center;
+                        font-family:'Bebas Neue',sans-serif;font-size:14px;
+                        color:#00d4ff;flex-shrink:0;">
+              {{ d.review.username|first|upper }}
+            </div>
+            {% endif %}
+            <div>
+              <div style="font-family:'JetBrains Mono',monospace;font-size:10px;
+                          letter-spacing:2px;text-transform:uppercase;color:#00d4ff;">
+                {{ d.review.username }}
+              </div>
+              <div style="font-family:'JetBrains Mono',monospace;font-size:8px;
+                          letter-spacing:1px;text-transform:uppercase;
+                          color:#505050;margin-top:2px;">Reviewer</div>
+            </div>
+          </div>
+
+          <!-- answer text -->
+          <p style="font-size:14px;color:#909090;line-height:1.75;
+                    margin:0;font-style:italic;">
+            "{{ d.answer }}"
+          </p>
+        </div>
+      </div>
+      {% endif %}
+
+    </div>
+    {% endfor %}
+
+  </div>
+
+  {% else %}
+  <!-- empty state -->
+  <div style="display:flex;flex-direction:column;align-items:center;gap:16px;
+              padding:80px 40px;border:1px solid #1e1e1e;background:#0f0f0f;
+              margin-bottom:64px;">
+    <span style="font-size:48px;opacity:.3;">💬</span>
+    <p style="font-family:'JetBrains Mono',monospace;font-size:11px;
+              letter-spacing:2px;text-transform:uppercase;color:#505050;">
+      No questions yet — be the first to ask!
+    </p>
+  </div>
+  {% endif %}
+
+{% endblock %}

@@ -1,0 +1,168 @@
+{% extends 'customer/custhome.html' %}
+
+{% block hero %}{% endblock %}
+
+{% block content %}
+
+  <!-- PAGE HEADER -->
+  <div style="display:flex;justify-content:space-between;align-items:flex-end;
+              margin-bottom:48px;padding-bottom:32px;border-bottom:1px solid #1e1e1e;">
+    <div>
+      <div style="font-family:'JetBrains Mono',monospace;font-size:11px;
+                  letter-spacing:3px;text-transform:uppercase;color:#00d4ff;
+                  display:flex;align-items:center;gap:10px;margin-bottom:12px;">
+        <span style="width:20px;height:1px;background:#00d4ff;display:inline-block;"></span>
+        Community Reviews
+      </div>
+      <h1 style="font-family:'Bebas Neue',sans-serif;font-size:clamp(40px,6vw,72px);
+                 line-height:.9;color:#e8e4dc;letter-spacing:-1px;">
+        PRODUCT <span style="color:#00d4ff;">REVIEWS</span>
+      </h1>
+    </div>
+
+    {% if review %}
+    <!-- avg rating summary -->
+    <div style="display:flex;flex-direction:column;align-items:flex-end;gap:6px;">
+      <div style="font-family:'JetBrains Mono',monospace;font-size:9px;
+                  letter-spacing:2px;text-transform:uppercase;color:#505050;">
+        {{ review|length }} review{% if review|length != 1 %}s{% endif %}
+      </div>
+      <div id="avgDisplay"
+           style="font-family:'Bebas Neue',sans-serif;font-size:52px;
+                  color:#e8ff47;line-height:1;letter-spacing:-1px;">
+        —
+      </div>
+      <div style="font-family:'JetBrains Mono',monospace;font-size:9px;
+                  letter-spacing:2px;text-transform:uppercase;color:#505050;">
+        avg rating
+      </div>
+    </div>
+    {% endif %}
+  </div>
+
+  {% if review %}
+
+  <!-- REVIEW LIST -->
+  <div style="display:flex;flex-direction:column;gap:1px;background:#1e1e1e;
+              border:1px solid #1e1e1e;margin-bottom:64px;">
+
+    {% for d in review %}
+    <div style="background:#0f0f0f;transition:background .2s;"
+         onmouseover="this.style.background='#121212'"
+         onmouseout="this.style.background='#0f0f0f'">
+
+      <!-- review header -->
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;
+                  padding:28px 28px 20px;border-bottom:1px solid #1a1a1a;
+                  flex-wrap:wrap;gap:16px;">
+
+        <div style="display:flex;flex-direction:column;gap:8px;flex:1;">
+          <!-- title / comment -->
+          <h3 style="font-family:'Bebas Neue',sans-serif;font-size:26px;
+                     color:#e8e4dc;letter-spacing:.5px;margin:0;line-height:1.1;">
+            {{ d.comment }}
+          </h3>
+
+          <!-- date -->
+          <span style="font-family:'JetBrains Mono',monospace;font-size:9px;
+                       letter-spacing:2px;text-transform:uppercase;color:#505050;">
+            {{ d.date }}
+          </span>
+        </div>
+
+        <!-- rating badge -->
+        <div style="display:flex;flex-direction:column;align-items:center;
+                    gap:4px;flex-shrink:0;">
+          <div style="font-family:'Bebas Neue',sans-serif;font-size:48px;
+                      line-height:1;letter-spacing:-1px;
+                      color:{% if d.rating >= 4 %}#39ff87{% elif d.rating == 3 %}#e8ff47{% else %}#ff4757{% endif %};">
+            {{ d.rating }}
+          </div>
+          <div style="font-family:'JetBrains Mono',monospace;font-size:8px;
+                      letter-spacing:2px;text-transform:uppercase;color:#505050;">
+            / 5
+          </div>
+          <!-- star bar -->
+          <div style="display:flex;gap:3px;margin-top:2px;">
+            {% for s in "12345" %}
+            <div style="width:10px;height:3px;
+                        background:{% if forloop.counter <= d.rating %}
+                          {% if d.rating >= 4 %}#39ff87{% elif d.rating == 3 %}#e8ff47{% else %}#ff4757{% endif %}
+                        {% else %}#252525{% endif %};
+                        transition:background .2s;">
+            </div>
+            {% endfor %}
+          </div>
+        </div>
+
+      </div>
+
+      <!-- review body -->
+      <div style="padding:20px 28px;">
+        <p style="font-size:14px;color:#909090;line-height:1.8;margin:0;">
+          {{ d.review }}
+        </p>
+      </div>
+
+      <!-- media grid -->
+      {% for i in reviewmedias %}{% if d.id == i.review.id %}
+      {% if i.image or i.video %}
+      <div style="padding:0 28px 28px;">
+        <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));
+                    gap:1px;background:#1e1e1e;border:1px solid #1e1e1e;">
+
+          {% if i.image %}
+          <div style="overflow:hidden;background:#161616;aspect-ratio:4/3;
+                      position:relative;">
+            <img src="/static/media/{{ i.image }}"
+                 alt="Review media"
+                 style="width:100%;height:100%;object-fit:cover;
+                        filter:brightness(.9);transition:all .3s;"
+                 onmouseover="this.style.filter='brightness(1)';this.style.transform='scale(1.03)'"
+                 onmouseout="this.style.filter='brightness(.9)';this.style.transform='scale(1)'">
+          </div>
+          {% elif i.video %}
+          <div style="background:#161616;border:none;aspect-ratio:16/9;">
+            <video style="width:100%;height:100%;object-fit:cover;" controls>
+              <source src="/static/media/{{ i.video }}" type="video/mp4">
+              <source src="/static/media/{{ i.video }}" type="video/ogg">
+            </video>
+          </div>
+          {% endif %}
+
+        </div>
+      </div>
+      {% endif %}
+      {% endif %}{% endfor %}
+
+    </div>
+    {% endfor %}
+
+  </div>
+
+  {% else %}
+
+  <!-- empty state -->
+  <div style="display:flex;flex-direction:column;align-items:center;gap:16px;
+              padding:100px 40px;border:1px solid #1e1e1e;background:#0f0f0f;
+              margin-bottom:64px;">
+    <span style="font-size:48px;opacity:.3;">⭐</span>
+    <p style="font-family:'JetBrains Mono',monospace;font-size:11px;
+              letter-spacing:2px;text-transform:uppercase;color:#505050;">
+      No reviews yet for this product
+    </p>
+  </div>
+
+  {% endif %}
+
+  <!-- avg rating JS -->
+  <script>
+    const ratings = [{% for d in review %}{{ d.rating }},{% endfor %}];
+    if (ratings.length) {
+      const avg = (ratings.reduce((a, b) => a + b, 0) / ratings.length).toFixed(1);
+      const el = document.getElementById('avgDisplay');
+      if (el) el.textContent = avg;
+    }
+  </script>
+
+{% endblock %}

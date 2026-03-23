@@ -1,0 +1,541 @@
+{% extends 'customer/custhome.html' %}
+
+{% block hero %}{% endblock %}
+
+{% block content %}
+{% if d %}
+
+<!-- ══════════════════════════════════════════
+     PRODUCT HERO — image + key info
+══════════════════════════════════════════ -->
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:1px;
+            background:#1e1e1e;border:1px solid #1e1e1e;margin-bottom:1px;">
+
+  <!-- LEFT: image gallery — vertical thumbs sidebar + main image -->
+  <div style="background:#0a0a0a;display:flex;flex-direction:row;min-height:520px;">
+
+    <!-- vertical thumbnail sidebar -->
+    {% if data|length > 1 %}
+    <div style="display:flex;flex-direction:column;gap:1px;background:#1e1e1e;
+                border-right:1px solid #1e1e1e;width:90px;flex-shrink:0;">
+      {% for i in data %}
+      <div id="thumb-{{ forloop.counter }}"
+           onclick="setActive({{ forloop.counter }})"
+           style="width:90px;height:82px;overflow:hidden;background:#0f0f0f;
+                  cursor:pointer;border-left:2px solid {% if forloop.first %}#00d4ff{% else %}transparent{% endif %};
+                  transition:border-color .2s;flex-shrink:0;"
+           onmouseover="this.style.borderLeftColor='#00d4ff'"
+           onmouseout="checkThumbActive(this, {{ forloop.counter }})">
+        <img src="/static/media/{{ i.image }}"
+             style="width:100%;height:100%;object-fit:cover;
+                    filter:brightness({% if forloop.first %}1{% else %}.45{% endif %});
+                    transition:filter .2s;"
+             onmouseover="this.style.filter='brightness(1)'"
+             onmouseout="checkImgBrightness(this, {{ forloop.counter }})">
+      </div>
+      {% endfor %}
+    </div>
+    {% endif %}
+
+    <!-- main image -->
+    <div style="flex:1;display:flex;align-items:center;justify-content:center;
+                padding:40px;position:relative;">
+      {% for i in data %}
+      <img id="img-{{ forloop.counter }}"
+           src="/static/media/{{ i.image }}"
+           alt="{{ d.name }}"
+           style="max-width:100%;max-height:440px;object-fit:contain;display:{% if forloop.first %}block{% else %}none{% endif %};transition:opacity .3s;">
+      {% endfor %}
+      <!-- category watermark -->
+      <div style="position:absolute;top:16px;right:16px;
+                  font-family:'JetBrains Mono',monospace;font-size:9px;
+                  letter-spacing:3px;text-transform:uppercase;
+                  color:rgba(0,212,255,.3);pointer-events:none;">
+        {{ d.category }}
+      </div>
+    </div>
+
+  </div>
+
+  <!-- RIGHT: product info -->
+  <div style="background:#0f0f0f;padding:48px;display:flex;flex-direction:column;gap:0;">
+
+    <!-- brand + date -->
+    <div style="display:flex;justify-content:space-between;align-items:center;
+                margin-bottom:16px;">
+      <span style="font-family:'JetBrains Mono',monospace;font-size:9px;
+                   letter-spacing:3px;text-transform:uppercase;color:#00d4ff;">
+        {{ d.company }}
+      </span>
+      <span style="font-family:'JetBrains Mono',monospace;font-size:9px;
+                   color:#505050;">{{ d.date }}</span>
+    </div>
+
+    <!-- name -->
+    <h1 style="font-family:'Bebas Neue',sans-serif;
+               font-size:clamp(36px,5vw,64px);line-height:.95;
+               letter-spacing:-1px;color:#e8e4dc;margin-bottom:20px;">
+      {{ d.name }}
+    </h1>
+
+    <!-- description -->
+    <p style="font-size:14px;color:#909090;line-height:1.75;
+              margin-bottom:32px;border-left:2px solid #00d4ff;
+              padding-left:16px;">
+      {{ d.description }}
+    </p>
+
+    <!-- spec chips row -->
+    <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:32px;">
+      {% if d.ram %}
+      <div style="border:1px solid #252525;padding:8px 14px;background:#161616;">
+        <div style="font-family:'JetBrains Mono',monospace;font-size:8px;
+                    letter-spacing:2px;text-transform:uppercase;color:#505050;">RAM</div>
+        <div style="font-family:'Bebas Neue',sans-serif;font-size:18px;color:#e8e4dc;">{{ d.ram }}</div>
+      </div>
+      {% endif %}
+      {% if d.storage %}
+      <div style="border:1px solid #252525;padding:8px 14px;background:#161616;">
+        <div style="font-family:'JetBrains Mono',monospace;font-size:8px;
+                    letter-spacing:2px;text-transform:uppercase;color:#505050;">Storage</div>
+        <div style="font-family:'Bebas Neue',sans-serif;font-size:18px;color:#e8e4dc;">{{ d.storage }}</div>
+      </div>
+      {% endif %}
+      {% if d.display %}
+      <div style="border:1px solid #252525;padding:8px 14px;background:#161616;">
+        <div style="font-family:'JetBrains Mono',monospace;font-size:8px;
+                    letter-spacing:2px;text-transform:uppercase;color:#505050;">Display</div>
+        <div style="font-family:'Bebas Neue',sans-serif;font-size:18px;color:#e8e4dc;">{{ d.display }}</div>
+      </div>
+      {% endif %}
+      {% if d.camera %}
+      <div style="border:1px solid #252525;padding:8px 14px;background:#161616;">
+        <div style="font-family:'JetBrains Mono',monospace;font-size:8px;
+                    letter-spacing:2px;text-transform:uppercase;color:#505050;">Camera</div>
+        <div style="font-family:'Bebas Neue',sans-serif;font-size:18px;color:#e8e4dc;">{{ d.camera }}</div>
+      </div>
+      {% endif %}
+      {% if d.battery %}
+      <div style="border:1px solid #252525;padding:8px 14px;background:#161616;">
+        <div style="font-family:'JetBrains Mono',monospace;font-size:8px;
+                    letter-spacing:2px;text-transform:uppercase;color:#505050;">Battery</div>
+        <div style="font-family:'Bebas Neue',sans-serif;font-size:18px;color:#e8e4dc;">{{ d.battery }}</div>
+      </div>
+      {% endif %}
+      {% if d.processor %}
+      <div style="border:1px solid #252525;padding:8px 14px;background:#161616;">
+        <div style="font-family:'JetBrains Mono',monospace;font-size:8px;
+                    letter-spacing:2px;text-transform:uppercase;color:#505050;">Processor</div>
+        <div style="font-family:'Bebas Neue',sans-serif;font-size:18px;color:#e8e4dc;">{{ d.processor }}</div>
+      </div>
+      {% endif %}
+      {% if d.warrenty %}
+      <div style="border:1px solid #252525;padding:8px 14px;background:#161616;">
+        <div style="font-family:'JetBrains Mono',monospace;font-size:8px;
+                    letter-spacing:2px;text-transform:uppercase;color:#505050;">Warranty</div>
+        <div style="font-family:'Bebas Neue',sans-serif;font-size:18px;color:#e8e4dc;">{{ d.warrenty }} yr</div>
+      </div>
+      {% endif %}
+    </div>
+
+    <div style="height:1px;background:#1e1e1e;margin-bottom:28px;"></div>
+
+    <!-- price -->
+    <div style="margin-bottom:28px;">
+      <div style="font-family:'JetBrains Mono',monospace;font-size:9px;
+                  letter-spacing:2px;text-transform:uppercase;color:#505050;
+                  margin-bottom:6px;">Price</div>
+      <div style="font-family:'Bebas Neue',sans-serif;font-size:52px;
+                  line-height:1;color:#e8ff47;letter-spacing:-1px;">
+        <span style="font-size:22px;vertical-align:top;margin-top:8px;display:inline-block;">₹</span>{{ d.price }}
+      </div>
+    </div>
+
+    <!-- add to cart form -->
+    <form method="post" style="display:flex;gap:0;margin-bottom:16px;">
+      {% csrf_token %}
+      <input type="number" name="count" min="1" value="1" required
+             style="width:80px;background:#161616;border:1px solid #252525;
+                    border-right:none;color:#e8e4dc;font-family:'Bebas Neue',sans-serif;
+                    font-size:24px;padding:12px 16px;outline:none;text-align:center;">
+      <button type="submit"
+              style="flex:1;background:#e8ff47;border:none;color:#080808;cursor:none;
+                     font-family:'JetBrains Mono',monospace;font-size:11px;
+                     letter-spacing:2px;text-transform:uppercase;padding:14px 28px;
+                     font-weight:500;transition:background .2s;"
+              onmouseover="this.style.background='#d4eb30'"
+              onmouseout="this.style.background='#e8ff47'">
+        Add to Cart
+      </button>
+    </form>
+
+    <!-- reviews link -->
+    <a href="/productreviews?pid={{ d.id }}"
+       style="display:flex;align-items:center;justify-content:center;gap:8px;
+              border:1px solid #252525;color:#909090;padding:13px;
+              font-family:'JetBrains Mono',monospace;font-size:10px;
+              letter-spacing:2px;text-transform:uppercase;text-decoration:none;
+              transition:all .2s;"
+       onmouseover="this.style.borderColor='#00d4ff';this.style.color='#00d4ff'"
+       onmouseout="this.style.borderColor='#252525';this.style.color='#909090'">
+      ★ Read Reviews
+    </a>
+
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     FULL SPEC TABLE
+══════════════════════════════════════════ -->
+<div style="border:1px solid #1e1e1e;border-top:none;margin-bottom:1px;">
+  <div style="padding:20px 28px;background:#161616;border-bottom:1px solid #1e1e1e;">
+    <span style="font-family:'Bebas Neue',sans-serif;font-size:22px;
+                 color:#e8e4dc;letter-spacing:1px;">Full Specifications</span>
+  </div>
+
+  {% for label, value in spec_table %}
+  {% if value %}
+  <div style="display:grid;grid-template-columns:200px 1fr;
+              border-bottom:1px solid #1e1e1e;background:#0f0f0f;
+              transition:background .2s;"
+       onmouseover="this.style.background='#141414'"
+       onmouseout="this.style.background='#0f0f0f'">
+    <div style="padding:14px 24px;border-right:1px solid #1e1e1e;
+                font-family:'JetBrains Mono',monospace;font-size:9px;
+                letter-spacing:2px;text-transform:uppercase;color:#505050;
+                display:flex;align-items:center;">{{ label }}</div>
+    <div style="padding:14px 24px;font-size:13px;color:#909090;">{{ value }}</div>
+  </div>
+  {% endif %}
+  {% empty %}
+  <!-- fallback if spec_table not passed — render fields directly -->
+  {% if d.category %}
+  <div style="display:grid;grid-template-columns:200px 1fr;border-bottom:1px solid #1e1e1e;background:#0f0f0f;">
+    <div style="padding:14px 24px;border-right:1px solid #1e1e1e;font-family:'JetBrains Mono',monospace;font-size:9px;letter-spacing:2px;text-transform:uppercase;color:#505050;">Category</div>
+    <div style="padding:14px 24px;font-size:13px;color:#909090;">{{ d.category }}</div>
+  </div>{% endif %}
+  {% if d.ram %}
+  <div style="display:grid;grid-template-columns:200px 1fr;border-bottom:1px solid #1e1e1e;background:#0f0f0f;">
+    <div style="padding:14px 24px;border-right:1px solid #1e1e1e;font-family:'JetBrains Mono',monospace;font-size:9px;letter-spacing:2px;text-transform:uppercase;color:#505050;">RAM</div>
+    <div style="padding:14px 24px;font-size:13px;color:#909090;">{{ d.ram }}</div>
+  </div>{% endif %}
+  {% if d.processor %}
+  <div style="display:grid;grid-template-columns:200px 1fr;border-bottom:1px solid #1e1e1e;background:#0f0f0f;">
+    <div style="padding:14px 24px;border-right:1px solid #1e1e1e;font-family:'JetBrains Mono',monospace;font-size:9px;letter-spacing:2px;text-transform:uppercase;color:#505050;">Processor</div>
+    <div style="padding:14px 24px;font-size:13px;color:#909090;">{{ d.processor }}</div>
+  </div>{% endif %}
+  {% if d.storage %}
+  <div style="display:grid;grid-template-columns:200px 1fr;border-bottom:1px solid #1e1e1e;background:#0f0f0f;">
+    <div style="padding:14px 24px;border-right:1px solid #1e1e1e;font-family:'JetBrains Mono',monospace;font-size:9px;letter-spacing:2px;text-transform:uppercase;color:#505050;">Storage</div>
+    <div style="padding:14px 24px;font-size:13px;color:#909090;">{{ d.storage }}</div>
+  </div>{% endif %}
+  {% if d.display %}
+  <div style="display:grid;grid-template-columns:200px 1fr;border-bottom:1px solid #1e1e1e;background:#0f0f0f;">
+    <div style="padding:14px 24px;border-right:1px solid #1e1e1e;font-family:'JetBrains Mono',monospace;font-size:9px;letter-spacing:2px;text-transform:uppercase;color:#505050;">Display</div>
+    <div style="padding:14px 24px;font-size:13px;color:#909090;">{{ d.display }}</div>
+  </div>{% endif %}
+  {% if d.camera %}
+  <div style="display:grid;grid-template-columns:200px 1fr;border-bottom:1px solid #1e1e1e;background:#0f0f0f;">
+    <div style="padding:14px 24px;border-right:1px solid #1e1e1e;font-family:'JetBrains Mono',monospace;font-size:9px;letter-spacing:2px;text-transform:uppercase;color:#505050;">Camera</div>
+    <div style="padding:14px 24px;font-size:13px;color:#909090;">{{ d.camera }}</div>
+  </div>{% endif %}
+  {% if d.battery %}
+  <div style="display:grid;grid-template-columns:200px 1fr;border-bottom:1px solid #1e1e1e;background:#0f0f0f;">
+    <div style="padding:14px 24px;border-right:1px solid #1e1e1e;font-family:'JetBrains Mono',monospace;font-size:9px;letter-spacing:2px;text-transform:uppercase;color:#505050;">Battery</div>
+    <div style="padding:14px 24px;font-size:13px;color:#909090;">{{ d.battery }}</div>
+  </div>{% endif %}
+  {% if d.warrenty %}
+  <div style="display:grid;grid-template-columns:200px 1fr;background:#0f0f0f;">
+    <div style="padding:14px 24px;border-right:1px solid #1e1e1e;font-family:'JetBrains Mono',monospace;font-size:9px;letter-spacing:2px;text-transform:uppercase;color:#505050;">Warranty</div>
+    <div style="padding:14px 24px;font-size:13px;color:#909090;">{{ d.warrenty }} yr</div>
+  </div>{% endif %}
+  {% endfor %}
+</div>
+
+<!-- ══════════════════════════════════════════
+     VIDEO LINKS
+══════════════════════════════════════════ -->
+{% if links %}
+<div style="border:1px solid #1e1e1e;border-top:none;margin-bottom:1px;">
+  <div style="padding:20px 28px;background:#161616;border-bottom:1px solid #1e1e1e;">
+    <span style="font-family:'Bebas Neue',sans-serif;font-size:22px;
+                 color:#e8e4dc;letter-spacing:1px;">Videos</span>
+  </div>
+  <div id="videoGrid" style="display:grid;grid-template-columns:repeat(3,1fr);
+              gap:1px;background:#1e1e1e;padding:0;">
+    {% for l in links|slice:":3" %}
+    <div style="background:#0f0f0f;padding:24px;">
+
+      <!-- thumbnail poster — click to load iframe -->
+      <div class="yt-wrap" data-src="{{ l }}"
+           style="position:relative;padding-bottom:56.25%;height:0;overflow:hidden;
+                  border:1px solid #1e1e1e;cursor:none;background:#080808;">
+
+        <!-- thumbnail img injected by JS -->
+        <img class="yt-thumb"
+             style="position:absolute;top:0;left:0;width:100%;height:100%;
+                    object-fit:cover;filter:brightness(.75);transition:filter .3s;">
+
+        <!-- play button overlay -->
+        <div class="yt-play"
+             style="position:absolute;inset:0;display:flex;align-items:center;
+                    justify-content:center;z-index:2;transition:background .3s;">
+          <div style="width:64px;height:64px;border-radius:50%;
+                      background:rgba(8,8,8,.85);border:2px solid #e8ff47;
+                      display:flex;align-items:center;justify-content:center;
+                      transition:all .25s;">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="#e8ff47">
+              <path d="M8 5v14l11-7z"/>
+            </svg>
+          </div>
+        </div>
+
+        <!-- duration/label strip -->
+        <div style="position:absolute;bottom:0;left:0;right:0;
+                    padding:8px 12px;background:linear-gradient(transparent,rgba(0,0,0,.85));
+                    font-family:'JetBrains Mono',monospace;font-size:9px;
+                    letter-spacing:2px;text-transform:uppercase;color:#909090;z-index:2;">
+          Click to play
+        </div>
+
+      </div>
+
+      <p style="font-family:'JetBrains Mono',monospace;font-size:9px;letter-spacing:1px;
+                color:#505050;margin-top:12px;word-break:break-all;">{{ l }}</p>
+    </div>
+    {% endfor %}
+  </div>
+</div>
+
+<script>
+(function(){
+  /* extract YouTube video ID from embed or watch URLs */
+  function getYTid(url) {
+    const patterns = [
+      /youtube\.com\/embed\/([^?&/]+)/,
+      /youtube\.com\/watch\?v=([^&]+)/,
+      /youtu\.be\/([^?&/]+)/,
+    ];
+    for (const p of patterns) {
+      const m = url.match(p);
+      if (m) return m[1];
+    }
+    return null;
+  }
+
+  document.querySelectorAll('.yt-wrap').forEach(wrap => {
+    const src  = wrap.dataset.src;
+    const vid  = getYTid(src);
+    const thumb = wrap.querySelector('.yt-thumb');
+    const play  = wrap.querySelector('.yt-play');
+
+    if (vid && thumb) {
+      /* try maxresdefault, fall back to hqdefault */
+      thumb.src = `https://img.youtube.com/vi/${vid}/maxresdefault.jpg`;
+      thumb.onerror = () => { thumb.src = `https://img.youtube.com/vi/${vid}/hqdefault.jpg`; };
+    }
+
+    /* hover effects */
+    wrap.addEventListener('mouseenter', () => {
+      if (thumb) thumb.style.filter = 'brightness(.95)';
+      const btn = play.querySelector('div');
+      if (btn) { btn.style.background = '#e8ff47'; btn.querySelector('svg path').style.fill = '#080808'; }
+    });
+    wrap.addEventListener('mouseleave', () => {
+      if (thumb) thumb.style.filter = 'brightness(.75)';
+      const btn = play.querySelector('div');
+      if (btn) { btn.style.background = 'rgba(8,8,8,.85)'; btn.querySelector('svg path').style.fill = '#e8ff47'; }
+    });
+
+    /* click: replace with iframe */
+    wrap.addEventListener('click', () => {
+      const embedSrc = vid
+        ? `https://www.youtube.com/embed/${vid}?autoplay=1&rel=0`
+        : src;
+      wrap.innerHTML = `<iframe src="${embedSrc}" frameborder="0"
+        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+        allowfullscreen
+        style="position:absolute;top:0;left:0;width:100%;height:100%;border:none;">
+      </iframe>`;
+    });
+  });
+})();
+</script>
+{% endif %}
+
+<!-- ══════════════════════════════════════════
+     REVIEWS / FEEDBACK
+══════════════════════════════════════════ -->
+{% if feedbacks %}
+<div style="border:1px solid #1e1e1e;border-top:none;margin-bottom:64px;">
+  <div style="padding:20px 28px;background:#161616;border-bottom:1px solid #1e1e1e;
+              display:flex;justify-content:space-between;align-items:center;">
+    <span style="font-family:'Bebas Neue',sans-serif;font-size:22px;
+                 color:#e8e4dc;letter-spacing:1px;">Customer Reviews</span>
+    <!-- avg rating -->
+    <div style="display:flex;align-items:baseline;gap:6px;">
+      <span id="avgRating"
+            style="font-family:'Bebas Neue',sans-serif;font-size:36px;
+                   color:#e8ff47;line-height:1;">{{ avg_rating }}</span>
+      <span style="font-family:'JetBrains Mono',monospace;font-size:9px;
+                   letter-spacing:2px;text-transform:uppercase;color:#505050;">
+        avg rating
+      </span>
+    </div>
+  </div>
+
+  <!-- rating bar summary -->
+  <div id="ratingBars"
+       style="display:grid;grid-template-columns:repeat(5,1fr);gap:1px;
+              background:#1e1e1e;border-bottom:1px solid #1e1e1e;">
+    {% for star in "54321" %}
+    <div style="background:#0f0f0f;padding:16px 20px;text-align:center;">
+      <div style="font-family:'JetBrains Mono',monospace;font-size:9px;
+                  letter-spacing:2px;text-transform:uppercase;color:#505050;
+                  margin-bottom:8px;">{{ star }} ★</div>
+      <div style="height:3px;background:#1e1e1e;overflow:hidden;margin-bottom:6px;">
+        <div class="rbar" data-star="{{ star }}"
+             style="height:100%;width:0%;background:#e8ff47;transition:width 1s ease-out;"></div>
+      </div>
+      <div class="rcount" data-star="{{ star }}"
+           style="font-family:'Bebas Neue',sans-serif;font-size:20px;color:#505050;">0</div>
+    </div>
+    {% endfor %}
+  </div>
+
+  <!-- individual reviews -->
+  <div style="display:flex;flex-direction:column;gap:1px;background:#1e1e1e;">
+    {% for fb in feedbacks %}
+    <div style="display:grid;grid-template-columns:auto 1fr;gap:0;
+                background:#0f0f0f;transition:background .2s;"
+         onmouseover="this.style.background='#141414'"
+         onmouseout="this.style.background='#0f0f0f'">
+
+      <!-- avatar -->
+      <div style="padding:24px;border-right:1px solid #1e1e1e;
+                  display:flex;flex-direction:column;align-items:center;gap:10px;
+                  min-width:100px;">
+        {% if fb.user.image %}
+        <img src="/static/media/{{ fb.user.image }}"
+             style="width:52px;height:52px;border-radius:50%;object-fit:cover;
+                    border:1px solid #252525;">
+        {% else %}
+        <div style="width:52px;height:52px;border-radius:50%;background:#161616;
+                    border:1px solid #252525;display:flex;align-items:center;
+                    justify-content:center;font-family:'Bebas Neue',sans-serif;
+                    font-size:20px;color:#505050;">
+          {{ fb.user.username|first|upper }}
+        </div>
+        {% endif %}
+        <!-- star rating -->
+        <div style="font-family:'Bebas Neue',sans-serif;font-size:16px;
+                    color:#e8ff47;line-height:1;text-align:center;">{{ fb.rating }}★</div>
+      </div>
+
+      <!-- review body -->
+      <div style="padding:24px;">
+        <div style="display:flex;justify-content:space-between;
+                    align-items:center;margin-bottom:12px;">
+          <span style="font-family:'JetBrains Mono',monospace;font-size:10px;
+                       letter-spacing:2px;text-transform:uppercase;color:#00d4ff;">
+            {{ fb.user.username }}
+          </span>
+          <span style="font-family:'JetBrains Mono',monospace;font-size:9px;
+                       color:#505050;">{{ fb.date }}</span>
+        </div>
+        <p style="font-size:14px;color:#909090;line-height:1.75;margin:0;
+                  font-style:italic;">
+          "{{ fb.comment }}"
+        </p>
+      </div>
+
+    </div>
+    {% endfor %}
+  </div>
+</div>
+{% endif %}
+
+<!-- image gallery JS -->
+<script>
+  let activeIdx = 1;
+
+  function setActive(n) {
+    document.querySelectorAll('[id^="img-"]').forEach(img => img.style.display = 'none');
+    document.querySelectorAll('[id^="thumb-"]').forEach(t => {
+      t.style.borderLeftColor = 'transparent';
+      const img = t.querySelector('img');
+      if (img) img.style.filter = 'brightness(.5)';
+    });
+    const img   = document.getElementById('img-' + n);
+    const thumb = document.getElementById('thumb-' + n);
+    if (img)   img.style.display = 'block';
+    if (thumb) {
+      thumb.style.borderLeftColor = '#00d4ff';
+      const ti = thumb.querySelector('img');
+      if (ti) ti.style.filter = 'brightness(1)';
+    }
+    activeIdx = n;
+  }
+
+  function checkThumbActive(el, n) {
+    el.style.borderLeftColor = n === activeIdx ? '#00d4ff' : 'transparent';
+  }
+
+  function checkImgBrightness(img, n) {
+    img.style.filter = n === activeIdx ? 'brightness(1)' : 'brightness(.45)';
+  }
+
+  /* video grid — adjust columns based on count so no orphan column */
+  (function(){
+    const grid = document.getElementById('videoGrid');
+    if (!grid) return;
+    const count = grid.children.length;
+    if (count === 0) return;
+    /* pick cols: prefer 3, but if count%3===1 use 2 to avoid lone card */
+    const cols = (count % 3 === 1 && count > 1) ? 2 : 3;
+    grid.style.gridTemplateColumns = `repeat(${cols},1fr)`;
+  })();
+
+  /* rating bars — handles both numeric and text ratings */
+  const ratingMap = {
+    'excellent': 5, 'great': 5, 'amazing': 5, 'outstanding': 5, 'perfect': 5,
+    'good': 4, 'nice': 4, 'fine': 4,
+    'average': 3, 'ok': 3, 'okay': 3, 'decent': 3,
+    'bad': 2, 'poor': 2, 'below average': 2,
+    'terrible': 1, 'worst': 1, 'awful': 1
+  };
+
+  function toNum(r) {
+    const n = parseFloat(r);
+    if (!isNaN(n)) return Math.round(Math.min(5, Math.max(1, n)));
+    return ratingMap[String(r).toLowerCase().trim()] || null;
+  }
+
+  const rawRatings = [{% for fb in feedbacks %}"{{ fb.rating }}",{% endfor %}];
+  const ratings = rawRatings.map(toNum).filter(r => r !== null);
+
+  if (ratings.length) {
+    const counts = {1:0,2:0,3:0,4:0,5:0};
+    ratings.forEach(r => { if (counts[r] !== undefined) counts[r]++; });
+    const avg = (ratings.reduce((a,b)=>a+b,0)/ratings.length).toFixed(1);
+    const el = document.getElementById('avgRating');
+    if (el) el.textContent = avg;
+
+    setTimeout(() => {
+      document.querySelectorAll('.rbar').forEach(bar => {
+        const s = parseInt(bar.dataset.star);
+        const pct = ratings.length ? (counts[s]/ratings.length)*100 : 0;
+        bar.style.width = pct + '%';
+        if (pct > 0) bar.style.background = s >= 4 ? '#39ff87' : s === 3 ? '#e8ff47' : '#ff4757';
+      });
+      document.querySelectorAll('.rcount').forEach(el => {
+        const s = parseInt(el.dataset.star);
+        el.textContent = counts[s];
+        if (counts[s] > 0) el.style.color = '#e8e4dc';
+      });
+    }, 400);
+  }
+</script>
+
+{% endif %}
+{% endblock %}

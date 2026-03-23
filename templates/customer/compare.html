@@ -1,0 +1,573 @@
+{% extends 'customer/custhome.html' %}
+
+{% block hero %}{% endblock %}
+
+{% block content %}
+
+  <!-- PAGE HEADER -->
+  <div style="display:flex;justify-content:space-between;align-items:flex-end;
+              margin-bottom:48px;padding-bottom:32px;border-bottom:1px solid #1e1e1e;">
+    <div>
+      <div style="font-family:'JetBrains Mono',monospace;font-size:11px;
+                  letter-spacing:3px;text-transform:uppercase;color:#00d4ff;
+                  display:flex;align-items:center;gap:10px;margin-bottom:12px;">
+        <span style="width:20px;height:1px;background:#00d4ff;display:inline-block;"></span>
+        Side by Side
+      </div>
+      <h1 style="font-family:'Bebas Neue',sans-serif;font-size:clamp(40px,6vw,72px);
+                 line-height:.9;color:#e8e4dc;letter-spacing:-1px;">
+        COMPARE <span style="color:#00d4ff;">PRODUCTS</span>
+      </h1>
+    </div>
+    <p style="font-family:'JetBrains Mono',monospace;font-size:10px;
+              letter-spacing:2px;text-transform:uppercase;color:#505050;
+              max-width:220px;text-align:right;line-height:1.8;">
+      Search two products to compare specs
+    </p>
+  </div>
+
+  <!-- SEARCH FORM -->
+  <form method="post">
+    {% csrf_token %}
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:1px;
+                background:#1e1e1e;border:1px solid #1e1e1e;margin-bottom:1px;">
+
+      <div style="background:#0f0f0f;padding:32px;">
+        <div style="font-family:'JetBrains Mono',monospace;font-size:9px;
+                    letter-spacing:3px;text-transform:uppercase;color:#505050;margin-bottom:16px;">
+          Product A
+        </div>
+        <div style="display:flex;border:1px solid #252525;overflow:hidden;">
+          <input type="text" id="search1" name="search1" required
+                 placeholder="Search product name..." list="opts1"
+                 {% if product1 %}value="{{ product1.name }} : {{ product1.id }}"{% endif %}
+                 style="flex:1;background:#161616;border:none;color:#e8e4dc;
+                        font-family:'DM Sans',sans-serif;font-size:14px;
+                        padding:13px 18px;outline:none;">
+          <datalist id="opts1">
+            {% for s1 in data %}
+              <option value="{{ s1.name }} : {{ s1.id }}">{{ s1.name }} — {{ s1.description|truncatechars:40 }}</option>
+            {% endfor %}
+          </datalist>
+          <button type="submit"
+                  style="background:#00d4ff;border:none;color:#080808;cursor:none;
+                         font-family:'JetBrains Mono',monospace;font-size:10px;
+                         letter-spacing:2px;text-transform:uppercase;
+                         padding:0 20px;font-weight:500;transition:background .2s;"
+                  onmouseover="this.style.background='#00bcf0'"
+                  onmouseout="this.style.background='#00d4ff'">Search</button>
+        </div>
+      </div>
+
+      <div style="background:#0f0f0f;padding:32px;border-left:1px solid #1e1e1e;">
+        <div style="font-family:'JetBrains Mono',monospace;font-size:9px;
+                    letter-spacing:3px;text-transform:uppercase;color:#505050;margin-bottom:16px;">
+          Product B
+        </div>
+        <div style="display:flex;border:1px solid #252525;overflow:hidden;">
+          <input type="text" id="search2" name="search2" required
+                 placeholder="Search product name..." list="opts2"
+                 {% if product2 %}value="{{ product2.name }} : {{ product2.id }}"{% endif %}
+                 style="flex:1;background:#161616;border:none;color:#e8e4dc;
+                        font-family:'DM Sans',sans-serif;font-size:14px;
+                        padding:13px 18px;outline:none;">
+          <datalist id="opts2">
+            {% for s1 in data %}
+              <option value="{{ s1.name }} : {{ s1.id }}">{{ s1.name }} — {{ s1.description|truncatechars:40 }}</option>
+            {% endfor %}
+          </datalist>
+          <button type="submit"
+                  style="background:#00d4ff;border:none;color:#080808;cursor:none;
+                         font-family:'JetBrains Mono',monospace;font-size:10px;
+                         letter-spacing:2px;text-transform:uppercase;
+                         padding:0 20px;font-weight:500;transition:background .2s;"
+                  onmouseover="this.style.background='#00bcf0'"
+                  onmouseout="this.style.background='#00d4ff'">Search</button>
+        </div>
+      </div>
+
+    </div>
+  </form>
+
+  {% if product1 or product2 %}
+
+  <!-- ══════════════════════════════════════
+       SIMILARITY SCORE BANNER
+  ══════════════════════════════════════ -->
+  {% if product1 and product2 %}
+  <div id="scoreBanner"
+       style="background:#0f0f0f;border:1px solid #1e1e1e;border-top:none;
+              padding:28px 32px;display:flex;align-items:center;
+              justify-content:space-between;gap:32px;margin-bottom:1px;">
+
+    <!-- score display -->
+    <div style="display:flex;align-items:center;gap:24px;">
+      <div>
+        <div style="font-family:'JetBrains Mono',monospace;font-size:9px;
+                    letter-spacing:3px;text-transform:uppercase;color:#505050;
+                    margin-bottom:6px;">Similarity Score</div>
+        <div style="display:flex;align-items:baseline;gap:4px;">
+          <span id="simScore" style="font-family:'Bebas Neue',sans-serif;
+                font-size:56px;line-height:1;color:#e8ff47;letter-spacing:-1px;">—</span>
+          <span style="font-family:'Bebas Neue',sans-serif;font-size:28px;
+                       color:#505050;">/ 100</span>
+        </div>
+      </div>
+
+      <!-- score bar -->
+      <div style="width:200px;">
+        <div style="height:4px;background:#1e1e1e;overflow:hidden;">
+          <div id="scoreBar"
+               style="height:100%;width:0%;background:#e8ff47;
+                      transition:width 1s ease-out;"></div>
+        </div>
+        <div id="scoreLabel"
+             style="font-family:'JetBrains Mono',monospace;font-size:9px;
+                    letter-spacing:2px;text-transform:uppercase;color:#505050;
+                    margin-top:8px;">Calculating...</div>
+      </div>
+    </div>
+
+    <!-- overall winner badge -->
+    <div id="winnerBadge"
+         style="text-align:right;">
+      <div style="font-family:'JetBrains Mono',monospace;font-size:9px;
+                  letter-spacing:3px;text-transform:uppercase;color:#505050;
+                  margin-bottom:8px;">Overall Winner</div>
+      <div id="winnerName"
+           style="font-family:'Bebas Neue',sans-serif;font-size:32px;
+                  color:#e8e4dc;letter-spacing:.5px;">—</div>
+      <div id="winnerReason"
+           style="font-family:'JetBrains Mono',monospace;font-size:9px;
+                  letter-spacing:1px;color:#505050;margin-top:4px;"></div>
+    </div>
+
+  </div>
+  {% endif %}
+
+  <!-- ══════════════════════════════════════
+       COMPARISON TABLE
+  ══════════════════════════════════════ -->
+  <div style="border:1px solid #1e1e1e;border-top:none;overflow:hidden;margin-bottom:64px;">
+
+    <!-- PRODUCT IMAGE + NAME HEADERS -->
+    <div style="display:grid;grid-template-columns:180px 1fr 1fr;
+                background:#161616;border-bottom:1px solid #1e1e1e;">
+      <div style="padding:20px 24px;border-right:1px solid #1e1e1e;"></div>
+
+      <!-- Product A header -->
+      <div style="padding:28px;border-right:1px solid #1e1e1e;">
+        {% if product1 %}
+        <!-- image -->
+        {% for i in images %}{% if i.product.id == product1.id %}
+        <div style="width:100%;aspect-ratio:4/3;overflow:hidden;background:#0f0f0f;
+                    border:1px solid #1e1e1e;margin-bottom:20px;">
+          <img src="/static/media/{{ i.image }}" alt="{{ product1.name }}"
+               style="width:100%;height:100%;object-fit:cover;
+                      filter:brightness(.95) saturate(.9);">
+        </div>
+        {% endif %}{% endfor %}
+        <div style="font-family:'JetBrains Mono',monospace;font-size:9px;
+                    letter-spacing:3px;text-transform:uppercase;color:#00d4ff;
+                    margin-bottom:6px;">Product A</div>
+        <div style="font-family:'Bebas Neue',sans-serif;font-size:26px;
+                    color:#e8e4dc;letter-spacing:.5px;">{{ product1.name }}</div>
+        <div style="font-family:'JetBrains Mono',monospace;font-size:9px;
+                    letter-spacing:2px;text-transform:uppercase;color:#505050;
+                    margin-top:4px;">{{ product1.company }}</div>
+        {% else %}
+        <div style="font-family:'JetBrains Mono',monospace;font-size:10px;
+                    letter-spacing:2px;text-transform:uppercase;color:#505050;">
+          — not selected —
+        </div>
+        {% endif %}
+      </div>
+
+      <!-- Product B header -->
+      <div style="padding:28px;">
+        {% if product2 %}
+        {% for i in images %}{% if i.product.id == product2.id %}
+        <div style="width:100%;aspect-ratio:4/3;overflow:hidden;background:#0f0f0f;
+                    border:1px solid #1e1e1e;margin-bottom:20px;">
+          <img src="/static/media/{{ i.image }}" alt="{{ product2.name }}"
+               style="width:100%;height:100%;object-fit:cover;
+                      filter:brightness(.95) saturate(.9);">
+        </div>
+        {% endif %}{% endfor %}
+        <div style="font-family:'JetBrains Mono',monospace;font-size:9px;
+                    letter-spacing:3px;text-transform:uppercase;color:#00d4ff;
+                    margin-bottom:6px;">Product B</div>
+        <div style="font-family:'Bebas Neue',sans-serif;font-size:26px;
+                    color:#e8e4dc;letter-spacing:.5px;">{{ product2.name }}</div>
+        <div style="font-family:'JetBrains Mono',monospace;font-size:9px;
+                    letter-spacing:2px;text-transform:uppercase;color:#505050;
+                    margin-top:4px;">{{ product2.company }}</div>
+        {% else %}
+        <div style="font-family:'JetBrains Mono',monospace;font-size:10px;
+                    letter-spacing:2px;text-transform:uppercase;color:#505050;">
+          — not selected —
+        </div>
+        {% endif %}
+      </div>
+    </div>
+
+    <!-- SPEC ROWS
+         data-p1 / data-p2 = raw values for JS winner calc
+         data-type = "price" | "num" | "text"
+    -->
+
+    <!-- Price -->
+    <div class="spec-row" data-spec="price"
+         data-p1="{% if product1 %}{{ product1.price }}{% endif %}"
+         data-p2="{% if product2 %}{{ product2.price }}{% endif %}"
+         data-type="price"
+         style="display:grid;grid-template-columns:180px 1fr 1fr;
+                background:#0f0f0f;border-bottom:1px solid #1e1e1e;">
+      <div style="padding:20px 24px;border-right:1px solid #1e1e1e;display:flex;align-items:center;">
+        <span style="font-family:'JetBrains Mono',monospace;font-size:9px;
+                     letter-spacing:2px;text-transform:uppercase;color:#505050;">Price</span>
+      </div>
+      <div class="cell-a" style="padding:20px 28px;border-right:1px solid #1e1e1e;transition:background .3s;">
+        {% if product1 %}
+        <span style="font-family:'Bebas Neue',sans-serif;font-size:28px;
+                     color:#e8ff47;letter-spacing:1px;">
+          <span style="font-size:14px;vertical-align:top;margin-top:4px;display:inline-block;">₹</span>{{ product1.price }}
+        </span>{% endif %}
+      </div>
+      <div class="cell-b" style="padding:20px 28px;transition:background .3s;">
+        {% if product2 %}
+        <span style="font-family:'Bebas Neue',sans-serif;font-size:28px;
+                     color:#e8ff47;letter-spacing:1px;">
+          <span style="font-size:14px;vertical-align:top;margin-top:4px;display:inline-block;">₹</span>{{ product2.price }}
+        </span>{% endif %}
+      </div>
+    </div>
+
+    <!-- Category -->
+    <div class="spec-row" data-spec="category"
+         data-p1="{% if product1 %}{{ product1.category }}{% endif %}"
+         data-p2="{% if product2 %}{{ product2.category }}{% endif %}"
+         data-type="text"
+         style="display:grid;grid-template-columns:180px 1fr 1fr;
+                background:#0f0f0f;border-bottom:1px solid #1e1e1e;">
+      <div style="padding:16px 24px;border-right:1px solid #1e1e1e;display:flex;align-items:center;">
+        <span style="font-family:'JetBrains Mono',monospace;font-size:9px;
+                     letter-spacing:2px;text-transform:uppercase;color:#505050;">Category</span>
+      </div>
+      <div class="cell-a" style="padding:16px 28px;border-right:1px solid #1e1e1e;font-size:13px;color:#909090;transition:background .3s;">
+        {% if product1 %}{{ product1.category }}{% endif %}</div>
+      <div class="cell-b" style="padding:16px 28px;font-size:13px;color:#909090;transition:background .3s;">
+        {% if product2 %}{{ product2.category }}{% endif %}</div>
+    </div>
+
+    <!-- Company -->
+    <div class="spec-row" data-spec="company"
+         data-p1="{% if product1 %}{{ product1.company }}{% endif %}"
+         data-p2="{% if product2 %}{{ product2.company }}{% endif %}"
+         data-type="text"
+         style="display:grid;grid-template-columns:180px 1fr 1fr;
+                background:#0f0f0f;border-bottom:1px solid #1e1e1e;">
+      <div style="padding:16px 24px;border-right:1px solid #1e1e1e;display:flex;align-items:center;">
+        <span style="font-family:'JetBrains Mono',monospace;font-size:9px;
+                     letter-spacing:2px;text-transform:uppercase;color:#505050;">Company</span>
+      </div>
+      <div class="cell-a" style="padding:16px 28px;border-right:1px solid #1e1e1e;font-size:13px;color:#e8e4dc;font-weight:500;transition:background .3s;">
+        {% if product1 %}{{ product1.company }}{% endif %}</div>
+      <div class="cell-b" style="padding:16px 28px;font-size:13px;color:#e8e4dc;font-weight:500;transition:background .3s;">
+        {% if product2 %}{{ product2.company }}{% endif %}</div>
+    </div>
+
+    <!-- RAM -->
+    <div class="spec-row" data-spec="ram"
+         data-p1="{% if product1 %}{{ product1.ram }}{% endif %}"
+         data-p2="{% if product2 %}{{ product2.ram }}{% endif %}"
+         data-type="num"
+         style="display:grid;grid-template-columns:180px 1fr 1fr;
+                background:#0f0f0f;border-bottom:1px solid #1e1e1e;">
+      <div style="padding:16px 24px;border-right:1px solid #1e1e1e;display:flex;align-items:center;">
+        <span style="font-family:'JetBrains Mono',monospace;font-size:9px;
+                     letter-spacing:2px;text-transform:uppercase;color:#505050;">RAM</span>
+      </div>
+      <div class="cell-a" style="padding:16px 28px;border-right:1px solid #1e1e1e;font-size:13px;color:#909090;transition:background .3s;">
+        {% if product1 %}{{ product1.ram }}{% endif %}</div>
+      <div class="cell-b" style="padding:16px 28px;font-size:13px;color:#909090;transition:background .3s;">
+        {% if product2 %}{{ product2.ram }}{% endif %}</div>
+    </div>
+
+    <!-- Processor -->
+    <div class="spec-row" data-spec="processor"
+         data-p1="{% if product1 %}{{ product1.processor }}{% endif %}"
+         data-p2="{% if product2 %}{{ product2.processor }}{% endif %}"
+         data-type="text"
+         style="display:grid;grid-template-columns:180px 1fr 1fr;
+                background:#0f0f0f;border-bottom:1px solid #1e1e1e;">
+      <div style="padding:16px 24px;border-right:1px solid #1e1e1e;display:flex;align-items:center;">
+        <span style="font-family:'JetBrains Mono',monospace;font-size:9px;
+                     letter-spacing:2px;text-transform:uppercase;color:#505050;">Processor</span>
+      </div>
+      <div class="cell-a" style="padding:16px 28px;border-right:1px solid #1e1e1e;font-size:13px;color:#909090;transition:background .3s;">
+        {% if product1 %}{{ product1.processor }}{% endif %}</div>
+      <div class="cell-b" style="padding:16px 28px;font-size:13px;color:#909090;transition:background .3s;">
+        {% if product2 %}{{ product2.processor }}{% endif %}</div>
+    </div>
+
+    <!-- Storage -->
+    <div class="spec-row" data-spec="storage"
+         data-p1="{% if product1 %}{{ product1.storage }}{% endif %}"
+         data-p2="{% if product2 %}{{ product2.storage }}{% endif %}"
+         data-type="num"
+         style="display:grid;grid-template-columns:180px 1fr 1fr;
+                background:#0f0f0f;border-bottom:1px solid #1e1e1e;">
+      <div style="padding:16px 24px;border-right:1px solid #1e1e1e;display:flex;align-items:center;">
+        <span style="font-family:'JetBrains Mono',monospace;font-size:9px;
+                     letter-spacing:2px;text-transform:uppercase;color:#505050;">Storage</span>
+      </div>
+      <div class="cell-a" style="padding:16px 28px;border-right:1px solid #1e1e1e;font-size:13px;color:#909090;transition:background .3s;">
+        {% if product1 %}{{ product1.storage }}{% endif %}</div>
+      <div class="cell-b" style="padding:16px 28px;font-size:13px;color:#909090;transition:background .3s;">
+        {% if product2 %}{{ product2.storage }}{% endif %}</div>
+    </div>
+
+    <!-- Display -->
+    <div class="spec-row" data-spec="display"
+         data-p1="{% if product1 %}{{ product1.display }}{% endif %}"
+         data-p2="{% if product2 %}{{ product2.display }}{% endif %}"
+         data-type="num"
+         style="display:grid;grid-template-columns:180px 1fr 1fr;
+                background:#0f0f0f;border-bottom:1px solid #1e1e1e;">
+      <div style="padding:16px 24px;border-right:1px solid #1e1e1e;display:flex;align-items:center;">
+        <span style="font-family:'JetBrains Mono',monospace;font-size:9px;
+                     letter-spacing:2px;text-transform:uppercase;color:#505050;">Display</span>
+      </div>
+      <div class="cell-a" style="padding:16px 28px;border-right:1px solid #1e1e1e;font-size:13px;color:#909090;transition:background .3s;">
+        {% if product1 %}{{ product1.display }}{% endif %}</div>
+      <div class="cell-b" style="padding:16px 28px;font-size:13px;color:#909090;transition:background .3s;">
+        {% if product2 %}{{ product2.display }}{% endif %}</div>
+    </div>
+
+    <!-- Camera -->
+    <div class="spec-row" data-spec="camera"
+         data-p1="{% if product1 %}{{ product1.camera }}{% endif %}"
+         data-p2="{% if product2 %}{{ product2.camera }}{% endif %}"
+         data-type="num"
+         style="display:grid;grid-template-columns:180px 1fr 1fr;
+                background:#0f0f0f;border-bottom:1px solid #1e1e1e;">
+      <div style="padding:16px 24px;border-right:1px solid #1e1e1e;display:flex;align-items:center;">
+        <span style="font-family:'JetBrains Mono',monospace;font-size:9px;
+                     letter-spacing:2px;text-transform:uppercase;color:#505050;">Camera</span>
+      </div>
+      <div class="cell-a" style="padding:16px 28px;border-right:1px solid #1e1e1e;font-size:13px;color:#909090;transition:background .3s;">
+        {% if product1 %}{{ product1.camera }}{% endif %}</div>
+      <div class="cell-b" style="padding:16px 28px;font-size:13px;color:#909090;transition:background .3s;">
+        {% if product2 %}{{ product2.camera }}{% endif %}</div>
+    </div>
+
+    <!-- Battery -->
+    <div class="spec-row" data-spec="battery"
+         data-p1="{% if product1 %}{{ product1.battery }}{% endif %}"
+         data-p2="{% if product2 %}{{ product2.battery }}{% endif %}"
+         data-type="num"
+         style="display:grid;grid-template-columns:180px 1fr 1fr;
+                background:#0f0f0f;border-bottom:1px solid #1e1e1e;">
+      <div style="padding:16px 24px;border-right:1px solid #1e1e1e;display:flex;align-items:center;">
+        <span style="font-family:'JetBrains Mono',monospace;font-size:9px;
+                     letter-spacing:2px;text-transform:uppercase;color:#505050;">Battery</span>
+      </div>
+      <div class="cell-a" style="padding:16px 28px;border-right:1px solid #1e1e1e;font-size:13px;color:#909090;transition:background .3s;">
+        {% if product1 %}{{ product1.battery }}{% endif %}</div>
+      <div class="cell-b" style="padding:16px 28px;font-size:13px;color:#909090;transition:background .3s;">
+        {% if product2 %}{{ product2.battery }}{% endif %}</div>
+    </div>
+
+    <!-- Warranty -->
+    <div class="spec-row" data-spec="warranty"
+         data-p1="{% if product1 %}{{ product1.warrenty }}{% endif %}"
+         data-p2="{% if product2 %}{{ product2.warrenty }}{% endif %}"
+         data-type="num"
+         style="display:grid;grid-template-columns:180px 1fr 1fr;
+                background:#0f0f0f;border-bottom:1px solid #1e1e1e;">
+      <div style="padding:16px 24px;border-right:1px solid #1e1e1e;display:flex;align-items:center;">
+        <span style="font-family:'JetBrains Mono',monospace;font-size:9px;
+                     letter-spacing:2px;text-transform:uppercase;color:#505050;">Warranty</span>
+      </div>
+      <div class="cell-a" style="padding:16px 28px;border-right:1px solid #1e1e1e;font-size:13px;color:#909090;transition:background .3s;">
+        {% if product1 %}{{ product1.warrenty }} yr{% endif %}</div>
+      <div class="cell-b" style="padding:16px 28px;font-size:13px;color:#909090;transition:background .3s;">
+        {% if product2 %}{{ product2.warrenty }} yr{% endif %}</div>
+    </div>
+
+    <!-- Description -->
+    <div style="display:grid;grid-template-columns:180px 1fr 1fr;background:#0f0f0f;">
+      <div style="padding:16px 24px;border-right:1px solid #1e1e1e;display:flex;align-items:flex-start;padding-top:18px;">
+        <span style="font-family:'JetBrains Mono',monospace;font-size:9px;
+                     letter-spacing:2px;text-transform:uppercase;color:#505050;">Description</span>
+      </div>
+      <div style="padding:16px 28px;border-right:1px solid #1e1e1e;font-size:13px;
+                  color:#909090;line-height:1.7;">
+        {% if product1 %}{{ product1.description }}{% endif %}</div>
+      <div style="padding:16px 28px;font-size:13px;color:#909090;line-height:1.7;">
+        {% if product2 %}{{ product2.description }}{% endif %}</div>
+    </div>
+
+    <!-- CTA ROW -->
+    <div style="display:grid;grid-template-columns:180px 1fr 1fr;
+                background:#161616;border-top:1px solid #1e1e1e;">
+      <div style="padding:20px 24px;border-right:1px solid #1e1e1e;"></div>
+      <div style="padding:20px 28px;border-right:1px solid #1e1e1e;">
+        {% if product1 %}
+        <a href="/cusdetails?pid={{ product1.id }}"
+           style="display:inline-flex;align-items:center;gap:8px;
+                  font-family:'JetBrains Mono',monospace;font-size:10px;
+                  letter-spacing:2px;text-transform:uppercase;color:#080808;
+                  background:#00d4ff;padding:12px 24px;font-weight:500;
+                  text-decoration:none;transition:background .2s;"
+           onmouseover="this.style.background='#00bcf0'"
+           onmouseout="this.style.background='#00d4ff'">
+          View Details →
+        </a>
+        {% endif %}
+      </div>
+      <div style="padding:20px 28px;">
+        {% if product2 %}
+        <a href="/cusdetails?pid={{ product2.id }}"
+           style="display:inline-flex;align-items:center;gap:8px;
+                  font-family:'JetBrains Mono',monospace;font-size:10px;
+                  letter-spacing:2px;text-transform:uppercase;color:#080808;
+                  background:#00d4ff;padding:12px 24px;font-weight:500;
+                  text-decoration:none;transition:background .2s;"
+           onmouseover="this.style.background='#00bcf0'"
+           onmouseout="this.style.background='#00d4ff'">
+          View Details →
+        </a>
+        {% endif %}
+      </div>
+    </div>
+
+  </div><!-- /comparison table -->
+  {% endif %}
+
+  <!-- ══════════════════════════════════════
+       WINNER HIGHLIGHT + SIMILARITY SCORE JS
+  ══════════════════════════════════════ -->
+  {% if product1 and product2 %}
+  <script>
+  (function() {
+    const WIN  = 'rgba(57,255,135,.08)';   /* green tint — winner cell */
+    const LOSE = 'rgba(255,71,87,.06)';    /* red tint   — loser cell  */
+    const WIN_TEXT  = '#39ff87';
+    const LOSE_TEXT = '#ff4757';
+
+    let p1Wins = 0, p2Wins = 0, total = 0;
+
+    document.querySelectorAll('.spec-row').forEach(row => {
+      const type  = row.dataset.type;
+      const raw1  = row.dataset.p1.trim();
+      const raw2  = row.dataset.p2.trim();
+      const cellA = row.querySelector('.cell-a');
+      const cellB = row.querySelector('.cell-b');
+
+      if (!raw1 || !raw2 || !cellA || !cellB) return;
+
+      /* ── extract leading number from string e.g. "8 GB" → 8 ── */
+      const num = s => parseFloat(s.replace(/[^0-9.]/g, '')) || 0;
+
+      let winner = null; /* 'a' | 'b' | 'tie' */
+
+      if (type === 'price') {
+        /* lower price wins */
+        const n1 = num(raw1), n2 = num(raw2);
+        if (n1 && n2) winner = n1 < n2 ? 'a' : n2 < n1 ? 'b' : 'tie';
+      } else if (type === 'num') {
+        /* higher number wins */
+        const n1 = num(raw1), n2 = num(raw2);
+        if (n1 && n2) winner = n1 > n2 ? 'a' : n2 > n1 ? 'b' : 'tie';
+      } else {
+        /* text: same = tie, different = neutral */
+        winner = raw1.toLowerCase() === raw2.toLowerCase() ? 'tie' : null;
+      }
+
+      /* apply colours */
+      if (winner === 'a') {
+        cellA.style.background = WIN;
+        cellB.style.background = LOSE;
+        addBadge(cellA, '▲', WIN_TEXT);
+        addBadge(cellB, '▼', LOSE_TEXT);
+        p1Wins++; total++;
+      } else if (winner === 'b') {
+        cellB.style.background = WIN;
+        cellA.style.background = LOSE;
+        addBadge(cellB, '▲', WIN_TEXT);
+        addBadge(cellA, '▼', LOSE_TEXT);
+        p2Wins++; total++;
+      } else if (winner === 'tie') {
+        cellA.style.background = 'rgba(232,255,71,.04)';
+        cellB.style.background = 'rgba(232,255,71,.04)';
+        addBadge(cellA, '=', '#e8ff47');
+        addBadge(cellB, '=', '#e8ff47');
+        total++;
+      }
+    });
+
+    function addBadge(cell, symbol, color) {
+      const b = document.createElement('span');
+      b.textContent = symbol;
+      b.style.cssText = `
+        font-family:'JetBrains Mono',monospace;font-size:10px;
+        font-weight:500;color:${color};margin-left:10px;
+        vertical-align:middle;letter-spacing:0;
+      `;
+      cell.appendChild(b);
+    }
+
+    /* ── similarity score ── */
+    const ties   = total - p1Wins - p2Wins;
+    const score  = total > 0 ? Math.round((ties / total) * 100) : 0;
+
+    /* animate score */
+    setTimeout(() => {
+      document.getElementById('simScore').textContent = score;
+      document.getElementById('scoreBar').style.width  = score + '%';
+
+      /* colour the bar by score */
+      const bar = document.getElementById('scoreBar');
+      const lbl = document.getElementById('scoreLabel');
+      if (score >= 70) {
+        bar.style.background = '#39ff87';
+        lbl.textContent = 'Very Similar';
+        lbl.style.color = '#39ff87';
+      } else if (score >= 40) {
+        bar.style.background = '#e8ff47';
+        lbl.textContent = 'Somewhat Similar';
+        lbl.style.color = '#e8ff47';
+      } else {
+        bar.style.background = '#ff4757';
+        lbl.textContent = 'Very Different';
+        lbl.style.color = '#ff4757';
+      }
+    }, 300);
+
+    /* ── overall winner ── */
+    const p1Name = "{{ product1.name|escapejs }}";
+    const p2Name = "{{ product2.name|escapejs }}";
+    const wEl    = document.getElementById('winnerName');
+    const wReason = document.getElementById('winnerReason');
+
+    if (p1Wins > p2Wins) {
+      wEl.textContent = p1Name;
+      wEl.style.color = '#39ff87';
+      wReason.textContent = `Wins ${p1Wins} of ${total} specs`;
+    } else if (p2Wins > p1Wins) {
+      wEl.textContent = p2Name;
+      wEl.style.color = '#39ff87';
+      wReason.textContent = `Wins ${p2Wins} of ${total} specs`;
+    } else {
+      wEl.textContent = 'TIE';
+      wEl.style.color = '#e8ff47';
+      wReason.textContent = `Both win ${p1Wins} specs`;
+    }
+
+  })();
+  </script>
+  {% endif %}
+
+{% endblock %}

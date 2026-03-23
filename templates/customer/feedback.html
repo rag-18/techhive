@@ -1,0 +1,53 @@
+{% extends 'customer/custhome.html' %}
+{% block content %}
+
+<section class="py-5" style="background-color: #f8f9fa;">
+  <div class="container">
+    <div class="row justify-content-center">
+      <div class="col-md-8 col-lg-6">
+        <div class="card shadow-lg border-0 rounded-4 p-5">
+          <h2 class="text-center mb-4 fw-bold" style="color: #214a5e;">We Value Your Feedback</h2>
+          <p class="text-muted text-center mb-4">
+            Let us know about your experience!
+          </p>
+          
+          <form name="feedback_form" id="feedback_form" method="post">
+            {% csrf_token %}
+
+            <div class="mb-4">
+              <label class="form-label fw-semibold">How do you rate your overall experience?</label>
+              <div class="d-flex justify-content-between px-2 mt-2">
+                <div class="form-check">
+                  <input class="form-check-input" type="radio" name="rating" id="rating_bad" value="bad">
+                  <label class="form-check-label" for="rating_bad">😞 Bad</label>
+                </div>
+                <div class="form-check">
+                  <input class="form-check-input" type="radio" name="rating" id="rating_good" value="good">
+                  <label class="form-check-label" for="rating_good">🙂 Good</label>
+                </div>
+                <div class="form-check">
+                  <input class="form-check-input" type="radio" name="rating" id="rating_excellent" value="excellent">
+                  <label class="form-check-label" for="rating_excellent">😍 Excellent</label>
+                </div>
+              </div>
+            </div>
+
+            <div class="mb-4">
+              <label class="form-label fw-semibold" for="feedback_comments">Your Comments</label>
+              <textarea class="form-control rounded-3 shadow-sm" required rows="5" name="comment" id="feedback_comments" placeholder="Share your thoughts..."></textarea>
+            </div>
+
+            <div class="d-grid">
+              <button type="submit" class="btn btn-lg rounded-pill" style="background-color: #214a5e; color: white; transition: background-color 0.3s;">
+                Post Feedback
+              </button>
+            </div>
+          </form>
+
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+{% endblock %}

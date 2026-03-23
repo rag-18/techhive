@@ -1,0 +1,92 @@
+
+
+{% extends utype %}
+
+
+
+
+{% block content %}
+<style>
+
+@import url('https://fonts.googleapis.com/css2?family=Roboto:wght@500&display=swap');
+body{
+	background: #EEEEEE;
+	font-family: 'Roboto', sans-serif;
+}
+.card{
+	width: 300px;
+	border: none;
+	border-radius: 15px;
+}
+.adiv{
+	background: #0482cb;
+	border-radius: 15px;
+	border-bottom-right-radius: 0;
+	border-bottom-left-radius: 0;
+	font-size: 12px;
+	height: 46px;
+}
+.chat{
+	border: none;
+	background: #e2fdff;
+	font-size: 10px;
+	border-radius: 20px;
+}
+.bg-white{
+	border: 1px solid #E7E7E9;
+	font-size: 10px;
+	border-radius: 20px;
+}
+.myvideo img{
+	border-radius: 20px
+}
+.dot{
+	font-weight: bold;
+}
+.form-control{
+	border-radius: 12px;
+	border: 1px solid #F0F0F0;
+	
+}
+.form-control:focus{
+	box-shadow: none;
+	}
+.form-control::placeholder{
+	
+	color: #C4C4C4;
+}
+</style>
+<center>
+    <div class="container d-flex justify-content-center">
+        <div class="card mt-5mb-5 w-100 ">
+          <div class="d-flex flex-row justify-content-between p-3 adiv text-white">
+            <i class="fas fa-chevron-left"></i>
+            <span class="pb-3">{{ reciever.username }}</span>
+            <i class="fas fa-times"></i>
+          </div>
+          {% for i in chat %}
+            {% if i.sender == reciever.user.usertype %}
+            <div class="d-flex flex-row p-3">
+              <img src="../static/media/{{ reciever.image }}" width="30" height="30">
+              <div class="chat ml-2 p-3">{{ i.chat }}</div>
+            </div>
+            {% else %}
+            <div class="d-flex flex-row p-3 justify-content-end">
+              <div class="bg-white mr-2 p-3"><span class="text-muted">{{ i.chat }}</span></div>
+              <img src="../static/media/{{ user.image }}" width="30" height="30">
+            </div>
+            {% endif %}
+            {% endfor %}
+            
+           
+            
+            <div class="form-group px-3">
+                <form method="post">
+                    {% csrf_token %}
+              <textarea class="form-control" name="chat" rows="5" placeholder="Type your message"></textarea>
+              <button class="btn btn-info w-100">Send</button>
+            </form>
+            </div>
+        </div>
+      </div>
+{% endblock %}

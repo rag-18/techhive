@@ -1,0 +1,36 @@
+{% extends 'admin/adminhome.html' %}
+{% block content %}
+{% if data %}
+<div  >
+    <center>
+<table class="table table-info w-75 mt-5 ">
+    <tr>
+        <th>User Name</th>
+        <th>Email</th>
+        <th>Address</th>
+        <th>Phone</th>
+        <th>Image</th>
+    </tr>
+    {% for d in data %}
+    <tr>
+        <td>{{ d.username }}</td>
+        <td>{{ d.email }}</td>
+        <td>{{ d.address }}</td>
+        <td>{{ d.phone }}</td>
+        <td><img src="../static/media/{{ d.image }}" width="100px" class="img-fluid" alt=""></td>
+        
+        <td style="background-color: transparent;">
+            {% if d.user.is_active  %}
+            <a href="toggleactive?uid={{ d.user.id }}" class="link-danger" >Make In Active</a>
+            {% elif not d.user.is_active %}
+            <a href="toggleactive?uid={{ d.user.id }}" class="link-success" >Make Active</a>
+            {% endif %}
+        </td>
+    </tr>
+    {% endfor %}
+</table></center>
+</div>
+{% endif %}
+
+
+{% endblock %}

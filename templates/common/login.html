@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TechHive — Login</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: #080808;
+      color: #e8e4dc;
+      font-family: 'DM Sans', sans-serif;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: none;
+      overflow: hidden;
+    }
+
+    #cursor {
+      width: 10px; height: 10px;
+      background: #e8ff47; border-radius: 50%;
+      position: fixed; top: 0; left: 0;
+      pointer-events: none; z-index: 9999;
+      transform: translate(-50%,-50%);
+      transition: width .2s, height .2s, background .2s;
+    }
+    #cursor.big { width: 28px; height: 28px; background: rgba(232,255,71,.2); }
+
+    body::before {
+      content: '';
+      position: fixed; inset: 0;
+      background-image:
+        linear-gradient(rgba(255,255,255,.02) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,.02) 1px, transparent 1px);
+      background-size: 48px 48px;
+      pointer-events: none;
+    }
+
+    .login-wrap {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      width: 100%; max-width: 960px;
+      min-height: 580px;
+      border: 1px solid #1e1e1e;
+      position: relative; z-index: 1;
+    }
+
+    /* ── LEFT ── */
+    .login-left {
+      background: #0f0f0f;
+      padding: 64px 56px;
+      display: flex; flex-direction: column;
+      justify-content: space-between;
+      border-right: 1px solid #1e1e1e;
+      position: relative; overflow: hidden;
+    }
+    .login-left::after {
+      content: '';
+      position: absolute; bottom: -80px; left: -80px;
+      width: 320px; height: 320px;
+      background: radial-gradient(circle, rgba(232,255,71,.05) 0%, transparent 70%);
+      pointer-events: none;
+    }
+
+    .logo {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 32px; letter-spacing: 4px;
+      color: #e8e4dc; text-decoration: none;
+    }
+    .logo span { color: #e8ff47; }
+
+    .left-body {
+      flex: 1; display: flex;
+      flex-direction: column; justify-content: center;
+      padding: 48px 0 32px;
+    }
+    .left-body h2 {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 56px; line-height: .9;
+      letter-spacing: -2px; color: #e8e4dc;
+      margin-bottom: 20px;
+    }
+    .left-body h2 em { color: #e8ff47; font-style: normal; }
+    .left-body p {
+      font-size: 13px; color: #505050;
+      line-height: 1.75; max-width: 240px;
+    }
+
+    /* role pill strip */
+    .role-strip {
+      display: flex; gap: 10px; margin-top: 32px;
+    }
+    .role-pill {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 8px; letter-spacing: 2px;
+      text-transform: uppercase; padding: 5px 12px;
+      border: 1px solid;
+    }
+    .pill-cus { border-color: rgba(0,212,255,.4); color: #00d4ff; background: rgba(0,212,255,.06); }
+    .pill-rev { border-color: rgba(168,85,247,.4); color: #a855f7; background: rgba(168,85,247,.06); }
+    .pill-adm { border-color: rgba(232,255,71,.3); color: #e8ff47; background: rgba(232,255,71,.06); }
+
+    .left-foot {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 9px; letter-spacing: 2px;
+      text-transform: uppercase; color: #252525;
+    }
+
+    /* ── RIGHT ── */
+    .login-right {
+      background: #080808;
+      padding: 64px 56px;
+      display: flex; flex-direction: column;
+      justify-content: center;
+    }
+
+    .eyebrow {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 9px; letter-spacing: 3px;
+      text-transform: uppercase; color: #505050;
+      display: flex; align-items: center; gap: 10px;
+      margin-bottom: 28px;
+    }
+    .eyebrow::before {
+      content: '';
+      width: 20px; height: 1px;
+      background: #505050; display: inline-block;
+    }
+
+    .form-title {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 44px; line-height: .95;
+      letter-spacing: -1px; color: #e8e4dc;
+      margin-bottom: 40px;
+    }
+
+    .field { margin-bottom: 28px; }
+    .field label {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 9px; letter-spacing: 2px;
+      text-transform: uppercase; color: #505050;
+      display: block; margin-bottom: 10px;
+    }
+    .field input {
+      width: 100%; background: transparent;
+      border: none; border-bottom: 1px solid #252525;
+      color: #e8e4dc; font-family: 'DM Sans', sans-serif;
+      font-size: 15px; padding: 10px 0; outline: none;
+      transition: border-color .2s;
+    }
+    .field input::placeholder { color: #2a2a2a; }
+    .field input:focus { border-bottom-color: #e8ff47; }
+
+    .error-msg {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px; letter-spacing: 1px; color: #ff4757;
+      border: 1px solid rgba(255,71,87,.3);
+      background: rgba(255,71,87,.06);
+      padding: 12px 16px; margin-bottom: 24px;
+    }
+
+    .btn-submit {
+      width: 100%; background: #e8ff47;
+      border: none; color: #080808;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px; letter-spacing: 3px;
+      text-transform: uppercase; padding: 16px;
+      font-weight: 600; cursor: none;
+      transition: background .2s; margin-bottom: 28px;
+    }
+    .btn-submit:hover { background: #d4eb30; }
+
+    .form-foot {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px; letter-spacing: 1px;
+      color: #505050; text-align: center;
+    }
+    .form-foot a { color: #e8ff47; text-decoration: none; transition: opacity .2s; }
+    .form-foot a:hover { opacity: .7; }
+
+    @media(max-width:680px) {
+      .login-wrap { grid-template-columns: 1fr; }
+      .login-left { display: none; }
+      .login-right { padding: 48px 32px; }
+    }
+  </style>
+</head>
+<body>
+  <div id="cursor"></div>
+
+  <div class="login-wrap">
+
+    <!-- LEFT -->
+    <div class="login-left">
+      <a href="/" class="logo">Tech<span>Hive</span></a>
+
+      <div class="left-body">
+        <h2>YOUR TECH<br><em>UNIVERSE</em></h2>
+        <p>Reviews, comparisons and the latest in tech — all in one place.</p>
+        <div class="role-strip">
+          <span class="role-pill pill-cus">Customer</span>
+          <span class="role-pill pill-rev">Reviewer</span>
+          <span class="role-pill pill-adm">Admin</span>
+        </div>
+      </div>
+
+      <div class="left-foot">© 2025 TechHive</div>
+    </div>
+
+    <!-- RIGHT -->
+    <div class="login-right">
+      <div class="eyebrow">Sign In</div>
+      <h1 class="form-title">Welcome<br>Back</h1>
+
+      {% if msg %}
+      <div class="error-msg">✕ &nbsp;{{ msg }}</div>
+      {% endif %}
+
+      <form method="post">
+        {% csrf_token %}
+
+        <div class="field">
+          <label>Email</label>
+          <input type="email" name="email" placeholder="you@example.com" required
+                 onfocus="this.style.borderBottomColor='#e8ff47'"
+                 onblur="this.style.borderBottomColor='#252525'">
+        </div>
+
+        <div class="field">
+          <label>Password</label>
+          <input type="password" name="password" placeholder="••••••••" required
+                 onfocus="this.style.borderBottomColor='#e8ff47'"
+                 onblur="this.style.borderBottomColor='#252525'">
+        </div>
+
+        <button type="submit" class="btn-submit"
+                onmouseover="this.style.background='#d4eb30'"
+                onmouseout="this.style.background='#e8ff47'">
+          Sign In →
+        </button>
+      </form>
+
+      <div class="form-foot">
+        No account? <a href="/userregistration">Create one</a>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    const cur = document.getElementById('cursor');
+    document.addEventListener('mousemove', e => {
+      cur.style.left = e.clientX + 'px';
+      cur.style.top  = e.clientY + 'px';
+    });
+    document.querySelectorAll('a,button,input').forEach(el => {
+      el.addEventListener('mouseenter', () => cur.classList.add('big'));
+      el.addEventListener('mouseleave', () => cur.classList.remove('big'));
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,206 @@
+{% extends 'customer/custhome.html' %}
+
+{% block hero %}{% endblock %}
+
+{% block content %}
+
+  <!-- PAGE HEADER -->
+  <div style="display:flex;justify-content:space-between;align-items:flex-end;
+              margin-bottom:48px;padding-bottom:32px;border-bottom:1px solid #1e1e1e;">
+    <div>
+      <div style="font-family:'JetBrains Mono',monospace;font-size:11px;
+                  letter-spacing:3px;text-transform:uppercase;color:#00d4ff;
+                  display:flex;align-items:center;gap:10px;margin-bottom:12px;">
+        <span style="width:20px;height:1px;background:#00d4ff;display:inline-block;"></span>
+        Your Cart
+      </div>
+      <h1 style="font-family:'Bebas Neue',sans-serif;font-size:clamp(40px,6vw,72px);
+                 line-height:.9;color:#e8e4dc;letter-spacing:-1px;">
+        MY <span style="color:#00d4ff;">CART</span>
+      </h1>
+    </div>
+    {% if data %}
+    <div style="font-family:'JetBrains Mono',monospace;font-size:10px;
+                letter-spacing:2px;text-transform:uppercase;color:#505050;">
+      {{ data|length }} item{% if data|length != 1 %}s{% endif %}
+    </div>
+    {% endif %}
+  </div>
+
+  <!-- FLASH MESSAGES -->
+  {% if messages %}
+    {% for message in messages %}
+    <div style="background:#0f0f0f;border:1px solid #00d4ff;border-left:3px solid #00d4ff;
+                padding:14px 20px;margin-bottom:16px;display:flex;
+                justify-content:space-between;align-items:center;">
+      <span style="font-size:13px;color:#e8e4dc;">{{ message }}</span>
+      <span style="font-family:'JetBrains Mono',monospace;font-size:9px;
+                   letter-spacing:2px;text-transform:uppercase;color:#00d4ff;">
+        ✓ Success
+      </span>
+    </div>
+    {% endfor %}
+  {% endif %}
+
+  {% if data %}
+
+  <!-- CART ITEMS -->
+  <div style="display:flex;flex-direction:column;gap:1px;background:#1e1e1e;
+              border:1px solid #1e1e1e;margin-bottom:2px;">
+
+    <!-- header row -->
+    <div style="display:grid;grid-template-columns:2fr 1fr 1fr 1fr auto;
+                gap:16px;padding:12px 28px;background:#161616;align-items:center;">
+      <span style="font-family:'JetBrains Mono',monospace;font-size:9px;
+                   letter-spacing:2px;text-transform:uppercase;color:#505050;">Product</span>
+      <span style="font-family:'JetBrains Mono',monospace;font-size:9px;
+                   letter-spacing:2px;text-transform:uppercase;color:#505050;">Price</span>
+      <span style="font-family:'JetBrains Mono',monospace;font-size:9px;
+                   letter-spacing:2px;text-transform:uppercase;color:#505050;">Qty</span>
+      <span style="font-family:'JetBrains Mono',monospace;font-size:9px;
+                   letter-spacing:2px;text-transform:uppercase;color:#505050;">Total</span>
+      <span></span>
+    </div>
+
+    {% for d in data %}
+    <div style="display:grid;grid-template-columns:2fr 1fr 1fr 1fr auto;
+                gap:16px;padding:24px 28px;background:#0f0f0f;align-items:center;
+                transition:background .2s;position:relative;overflow:hidden;"
+         onmouseover="this.style.background='#141414'"
+         onmouseout="this.style.background='#0f0f0f'">
+
+      <!-- accent bar -->
+      <div style="position:absolute;top:0;left:0;bottom:0;width:2px;
+                  background:#00d4ff;transform:scaleY(0);transform-origin:top;
+                  transition:transform .3s;"
+           class="cart-bar"></div>
+
+      <!-- product info -->
+      <div style="padding-left:12px;">
+        <div style="font-family:'Bebas Neue',sans-serif;font-size:22px;
+                    letter-spacing:.5px;color:#e8e4dc;line-height:1;margin-bottom:6px;">
+          {{ d.product.name }}
+        </div>
+        <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
+          <span style="font-family:'JetBrains Mono',monospace;font-size:9px;
+                       letter-spacing:2px;text-transform:uppercase;color:#00d4ff;">
+            {{ d.product.company }}
+          </span>
+          <span style="width:1px;height:10px;background:#252525;display:inline-block;"></span>
+          <span style="font-family:'JetBrains Mono',monospace;font-size:9px;
+                       letter-spacing:1px;text-transform:uppercase;
+                       border:1px solid rgba(0,212,255,.25);color:#00d4ff;
+                       padding:2px 8px;background:rgba(0,212,255,.08);">
+            {{ d.product.category }}
+          </span>
+        </div>
+        <p style="font-size:12px;color:#505050;line-height:1.5;margin-top:8px;
+                  display:-webkit-box;-webkit-line-clamp:1;
+                  -webkit-box-orient:vertical;overflow:hidden;">
+          {{ d.product.description }}
+        </p>
+        <span style="font-family:'JetBrains Mono',monospace;font-size:9px;
+                     color:#505050;letter-spacing:1px;">
+          Added: {{ d.date }}
+        </span>
+      </div>
+
+      <!-- unit price -->
+      <div style="font-family:'Bebas Neue',sans-serif;font-size:24px;
+                  color:#e8ff47;letter-spacing:1px;">
+        <span style="font-size:13px;vertical-align:top;margin-top:3px;display:inline-block;">₹</span>{{ d.product.price }}
+      </div>
+
+      <!-- quantity -->
+      <div style="font-family:'Bebas Neue',sans-serif;font-size:28px;
+                  color:#e8e4dc;letter-spacing:1px;">
+        {{ d.quantity }}
+      </div>
+
+      <!-- line total -->
+      <div style="font-family:'Bebas Neue',sans-serif;font-size:24px;
+                  color:#e8ff47;letter-spacing:1px;">
+        <span style="font-size:13px;vertical-align:top;margin-top:3px;display:inline-block;">₹</span>{{ d.total }}
+      </div>
+
+      <!-- remove -->
+      <a href="/cartremove?pid={{ d.id }}"
+         style="font-family:'JetBrains Mono',monospace;font-size:9px;
+                letter-spacing:2px;text-transform:uppercase;color:#505050;
+                border:1px solid #252525;padding:8px 14px;white-space:nowrap;
+                transition:all .2s;text-decoration:none;"
+         onmouseover="this.style.color='#ff4757';this.style.borderColor='rgba(255,71,87,.4)'"
+         onmouseout="this.style.color='#505050';this.style.borderColor='#252525'">
+        Remove
+      </a>
+
+    </div>
+    {% endfor %}
+
+  </div>
+
+  <!-- SUBTOTAL BAR -->
+  <div style="background:#0f0f0f;border:1px solid #1e1e1e;border-top:none;
+              padding:24px 28px;display:flex;justify-content:flex-end;
+              align-items:center;gap:40px;margin-bottom:48px;">
+    <div>
+      <div style="font-family:'JetBrains Mono',monospace;font-size:9px;
+                  letter-spacing:2px;text-transform:uppercase;color:#505050;
+                  margin-bottom:4px;">
+        Subtotal
+      </div>
+      <div style="font-family:'Bebas Neue',sans-serif;font-size:40px;
+                  color:#e8ff47;letter-spacing:1px;">
+        <span style="font-size:20px;vertical-align:top;margin-top:6px;display:inline-block;">₹</span>{{ subtotal }}
+      </div>
+    </div>
+    <a href="/purchase"
+       style="display:inline-flex;align-items:center;gap:12px;
+              font-family:'JetBrains Mono',monospace;font-size:11px;
+              letter-spacing:2px;text-transform:uppercase;color:#080808;
+              background:#e8ff47;padding:18px 40px;font-weight:500;
+              transition:background .2s;text-decoration:none;"
+       onmouseover="this.style.background='#d4eb30'"
+       onmouseout="this.style.background='#e8ff47'">
+      Proceed to Payment →
+    </a>
+  </div>
+
+  {% else %}
+
+  <!-- EMPTY CART -->
+  <div style="display:flex;flex-direction:column;align-items:center;
+              gap:20px;padding:100px 40px;border:1px solid #1e1e1e;
+              background:#0f0f0f;margin-bottom:48px;">
+    <span style="font-size:56px;opacity:.3;">🛒</span>
+    <p style="font-family:'Bebas Neue',sans-serif;font-size:32px;
+              color:#505050;letter-spacing:1px;">
+      YOUR CART IS EMPTY
+    </p>
+    <p style="font-family:'JetBrains Mono',monospace;font-size:11px;
+              letter-spacing:2px;text-transform:uppercase;color:#505050;">
+      Go add some items!
+    </p>
+    <a href="/custhome"
+       style="display:inline-flex;align-items:center;gap:10px;margin-top:8px;
+              font-family:'JetBrains Mono',monospace;font-size:11px;
+              letter-spacing:2px;text-transform:uppercase;color:#080808;
+              background:#00d4ff;padding:14px 32px;font-weight:500;
+              text-decoration:none;transition:background .2s;"
+       onmouseover="this.style.background='#00bcf0'"
+       onmouseout="this.style.background='#00d4ff'">
+      Browse Products →
+    </a>
+  </div>
+
+  {% endif %}
+
+  <script>
+    document.querySelectorAll('.cart-bar').forEach(bar => {
+      const row = bar.parentElement;
+      row.addEventListener('mouseenter', () => bar.style.transform = 'scaleY(1)');
+      row.addEventListener('mouseleave', () => bar.style.transform = 'scaleY(0)');
+    });
+  </script>
+
+{% endblock %}

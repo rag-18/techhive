@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TechHive — Reviewer Registration</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: #080808;
+      color: #e8e4dc;
+      font-family: 'DM Sans', sans-serif;
+      min-height: 100vh;
+      cursor: none;
+      overflow-x: hidden;
+    }
+
+    #cursor {
+      width: 10px; height: 10px;
+      background: #a855f7; border-radius: 50%;
+      position: fixed; top: 0; left: 0;
+      pointer-events: none; z-index: 9999;
+      transform: translate(-50%,-50%);
+      transition: width .2s, height .2s, background .2s;
+    }
+    #cursor.big { width: 28px; height: 28px; background: rgba(168,85,247,.2); }
+
+    body::before {
+      content: '';
+      position: fixed; inset: 0;
+      background-image:
+        linear-gradient(rgba(255,255,255,.015) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,.015) 1px, transparent 1px);
+      background-size: 60px 60px;
+      pointer-events: none;
+    }
+
+    /* ── NAV ── */
+    .nav {
+      position: fixed; top: 0; left: 0; right: 0; height: 68px;
+      background: rgba(8,8,8,.92); backdrop-filter: blur(12px);
+      border-bottom: 1px solid #1e1e1e;
+      display: flex; align-items: center;
+      padding: 0 60px; justify-content: space-between;
+      z-index: 100;
+    }
+    .nav-logo {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 34px; letter-spacing: 4px;
+      color: #e8e4dc; text-decoration: none;
+    }
+    .nav-logo span { color: #e8ff47; }
+
+    .nav-links { display: flex; align-items: center; gap: 32px; }
+    .nav-links a {
+      font-size: 14px; color: #909090;
+      text-decoration: none; transition: color .2s;
+    }
+    .nav-links a:hover { color: #e8e4dc; }
+
+    .nav-badge {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 9px; letter-spacing: 3px;
+      text-transform: uppercase;
+      border: 1px solid #a855f7; color: #a855f7;
+      padding: 5px 12px; background: rgba(168,85,247,.08);
+    }
+
+    /* ── PAGE ── */
+    .page {
+      padding-top: 68px;
+      display: grid;
+      grid-template-columns: 1fr 1.6fr;
+      min-height: 100vh;
+    }
+
+    /* ── LEFT PANEL ── */
+    .left {
+      background: #0f0f0f;
+      border-right: 1px solid #1e1e1e;
+      padding: 72px 56px;
+      display: flex; flex-direction: column;
+      justify-content: space-between;
+      position: sticky; top: 68px;
+      height: calc(100vh - 68px);
+      overflow: hidden;
+    }
+
+    .left::after {
+      content: '';
+      position: absolute; bottom: -80px; left: -80px;
+      width: 360px; height: 360px;
+      background: radial-gradient(circle, rgba(168,85,247,.07) 0%, transparent 70%);
+      pointer-events: none;
+    }
+
+    .left-top { position: relative; z-index: 1; }
+
+    .eyebrow {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 9px; letter-spacing: 3px;
+      text-transform: uppercase; color: #a855f7;
+      display: flex; align-items: center; gap: 10px;
+      margin-bottom: 20px;
+    }
+    .eyebrow::before {
+      content: ''; width: 20px; height: 1px;
+      background: #a855f7; display: inline-block;
+    }
+
+    .left-title {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 56px; line-height: .88;
+      letter-spacing: -2px; color: #e8e4dc;
+      margin-bottom: 24px;
+    }
+    .left-title em { color: #a855f7; font-style: normal; }
+
+    .left-desc {
+      font-size: 13px; color: #505050;
+      line-height: 1.8; max-width: 280px;
+      margin-bottom: 40px;
+    }
+
+    /* perks */
+    .perks { display: flex; flex-direction: column; gap: 14px; }
+    .perk {
+      display: flex; align-items: center; gap: 14px;
+      padding: 14px 18px;
+      border: 1px solid #1e1e1e;
+      background: #080808;
+    }
+    .perk-icon {
+      font-size: 18px; flex-shrink: 0;
+      width: 36px; height: 36px;
+      display: flex; align-items: center;
+      justify-content: center;
+    }
+    .perk-text {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px; letter-spacing: 1px;
+      color: #505050;
+    }
+    .perk-text strong { color: #e8e4dc; display: block; margin-bottom: 2px; }
+
+    .left-foot {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 9px; letter-spacing: 2px;
+      text-transform: uppercase; color: #252525;
+      position: relative; z-index: 1;
+    }
+
+    /* ── RIGHT PANEL ── */
+    .right {
+      padding: 72px 64px;
+      background: #080808;
+    }
+
+    .form-header { margin-bottom: 48px; }
+    .form-title {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 40px; letter-spacing: -1px;
+      color: #e8e4dc; line-height: .95;
+      margin-bottom: 8px;
+    }
+    .form-sub {
+      font-size: 13px; color: #505050;
+    }
+
+    /* grid */
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 32px 40px;
+    }
+    .full { grid-column: 1 / -1; }
+
+    /* field */
+    .field { display: flex; flex-direction: column; gap: 10px; }
+
+    .field label {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 9px; letter-spacing: 2px;
+      text-transform: uppercase; color: #505050;
+    }
+
+    .field input,
+    .field textarea {
+      background: transparent;
+      border: none; border-bottom: 1px solid #252525;
+      color: #e8e4dc;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 15px; padding: 10px 0;
+      outline: none; transition: border-color .2s;
+      width: 100%;
+    }
+    .field input::placeholder,
+    .field textarea::placeholder { color: #2a2a2a; }
+    .field input:focus,
+    .field textarea:focus { border-bottom-color: #a855f7; }
+
+    .field textarea {
+      resize: none; line-height: 1.6;
+    }
+
+    /* file input */
+    .file-label {
+      display: flex; align-items: center; gap: 14px;
+      border: 1px dashed #252525;
+      padding: 16px 20px; cursor: none;
+      transition: border-color .2s;
+    }
+    .file-label:hover { border-color: #a855f7; }
+    .file-icon {
+      font-size: 20px; flex-shrink: 0;
+      color: #505050;
+    }
+    .file-text {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 9px; letter-spacing: 2px;
+      text-transform: uppercase; color: #505050;
+    }
+    .file-text span { display: block; color: #252525; margin-top: 3px; }
+    input[type="file"] { display: none; }
+
+    /* password strength */
+    .strength-bar {
+      display: grid; grid-template-columns: repeat(4, 1fr);
+      gap: 4px; margin-top: 8px;
+    }
+    .strength-seg {
+      height: 2px; background: #1e1e1e;
+      transition: background .3s;
+    }
+    .strength-label {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 8px; letter-spacing: 2px;
+      text-transform: uppercase; color: #505050;
+      margin-top: 6px;
+    }
+
+    /* divider */
+    .divider {
+      grid-column: 1 / -1;
+      height: 1px; background: #1e1e1e;
+    }
+
+    /* error */
+    .error-msg {
+      grid-column: 1 / -1;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px; letter-spacing: 1px; color: #ff4757;
+      border: 1px solid rgba(255,71,87,.3);
+      background: rgba(255,71,87,.06);
+      padding: 12px 16px;
+    }
+
+    /* submit */
+    .btn-submit {
+      grid-column: 1 / -1;
+      background: #a855f7; border: none;
+      color: #fff;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px; letter-spacing: 3px;
+      text-transform: uppercase; padding: 18px;
+      font-weight: 600; cursor: none;
+      transition: background .2s; width: 100%;
+      margin-top: 8px;
+    }
+    .btn-submit:hover { background: #9333ea; }
+
+    .form-foot {
+      grid-column: 1 / -1;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px; letter-spacing: 1px;
+      color: #505050; text-align: center;
+      margin-top: 4px;
+    }
+    .form-foot a { color: #a855f7; text-decoration: none; }
+    .form-foot a:hover { opacity: .7; }
+
+    @media(max-width: 900px) {
+      .page { grid-template-columns: 1fr; }
+      .left { display: none; }
+      .right { padding: 48px 28px; }
+      .form-grid { grid-template-columns: 1fr; }
+      .nav { padding: 0 24px; }
+    }
+  </style>
+</head>
+<body>
+  <div id="cursor"></div>
+
+  <!-- NAV -->
+  <nav class="nav">
+    <a href="/" class="nav-logo">Tech<span>Hive</span></a>
+    <div class="nav-links">
+      <a href="/">Home</a>
+      <a href="/login">Login</a>
+      <a href="/userregistration">Customer</a>
+    </div>
+    <span class="nav-badge">Reviewer</span>
+  </nav>
+
+  <div class="page">
+
+    <!-- LEFT -->
+    <div class="left">
+      <div class="left-top">
+        <div class="eyebrow">Join as Reviewer</div>
+        <h2 class="left-title">BECOME A<br><em>REVIEWER</em></h2>
+        <p class="left-desc">
+          Share your expertise with thousands of tech enthusiasts. Write reviews, answer questions, and help people make better decisions.
+        </p>
+
+        <div class="perks">
+          <div class="perk">
+            <div class="perk-icon">✍️</div>
+            <div class="perk-text">
+              <strong>Write Reviews</strong>
+              Review the latest tech products
+            </div>
+          </div>
+          <div class="perk">
+            <div class="perk-icon">💬</div>
+            <div class="perk-text">
+              <strong>Answer Q&A</strong>
+              Help customers with their questions
+            </div>
+          </div>
+          <div class="perk">
+            <div class="perk-icon">📊</div>
+            <div class="perk-text">
+              <strong>Track Performance</strong>
+              See stats on your reviews
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="left-foot">© 2025 TechHive</div>
+    </div>
+
+    <!-- RIGHT -->
+    <div class="right">
+      <div class="form-header">
+        <h1 class="form-title">Create Your<br>Reviewer Account</h1>
+        <p class="form-sub">All fields are required to complete registration</p>
+      </div>
+
+      {% if msg %}
+      <div style="font-family:'JetBrains Mono',monospace;font-size:10px;
+                  letter-spacing:1px;color:#ff4757;
+                  border:1px solid rgba(255,71,87,.3);
+                  background:rgba(255,71,87,.06);
+                  padding:12px 16px;margin-bottom:32px;">
+        ✕ &nbsp;{{ msg }}
+      </div>
+      {% endif %}
+
+      <form method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+        <div class="form-grid">
+
+          <!-- name -->
+          <div class="field">
+            <label>Full Name</label>
+            <input type="text" name="name" placeholder="Your name" required
+                   onfocus="this.style.borderBottomColor='#a855f7'"
+                   onblur="this.style.borderBottomColor='#252525'">
+          </div>
+
+          <!-- email -->
+          <div class="field">
+            <label>Email Address</label>
+            <input type="email" name="email" placeholder="you@example.com" required
+                   onfocus="this.style.borderBottomColor='#a855f7'"
+                   onblur="this.style.borderBottomColor='#252525'">
+          </div>
+
+          <!-- phone -->
+          <div class="field">
+            <label>Phone Number</label>
+            <input type="text" name="phone" placeholder="10-digit number"
+                   maxlength="10" inputmode="numeric" required
+                   onfocus="this.style.borderBottomColor='#a855f7'"
+                   onblur="this.style.borderBottomColor='#252525'"
+                   oninput="this.value=this.value.replace(/[^0-9]/g,'')">
+          </div>
+
+          <!-- pan card -->
+          <div class="field">
+            <label>PAN Card Number</label>
+            <input type="text" name="pancard" placeholder="ABCDE1234F"
+                   maxlength="10" required
+                   style="text-transform:uppercase;"
+                   onfocus="this.style.borderBottomColor='#a855f7'"
+                   onblur="this.style.borderBottomColor='#252525'"
+                   oninput="this.value=this.value.toUpperCase()">
+          </div>
+
+          <!-- profile image -->
+          <div class="field">
+            <label>Profile Image</label>
+            <label class="file-label" for="imgInput">
+              <span class="file-icon">🖼</span>
+              <div class="file-text">
+                <span id="imgName">Click to upload image</span>
+                JPG, PNG — max 5MB
+              </div>
+            </label>
+            <input type="file" id="imgInput" name="image" accept="image/*" required
+                   onchange="document.getElementById('imgName').textContent = this.files[0]?.name || 'Click to upload image'">
+          </div>
+
+          <!-- password -->
+          <div class="field">
+            <label>Password</label>
+            <input type="password" name="password" id="passInput"
+                   placeholder="Min 8 chars, upper, lower, number" required
+                   pattern="(?=.*\d)(?=.*[a-z])(?=.*[A-Z]).{8,}"
+                   title="Must contain uppercase, lowercase, number, 8+ characters"
+                   onfocus="this.style.borderBottomColor='#a855f7'"
+                   onblur="this.style.borderBottomColor='#252525'"
+                   oninput="updateStrength(this.value)">
+            <div class="strength-bar">
+              <div class="strength-seg" id="s1"></div>
+              <div class="strength-seg" id="s2"></div>
+              <div class="strength-seg" id="s3"></div>
+              <div class="strength-seg" id="s4"></div>
+            </div>
+            <div class="strength-label" id="strengthLabel">Enter a password</div>
+          </div>
+
+          <!-- address full width -->
+          <div class="field full">
+            <label>Address</label>
+            <textarea name="address" rows="3" placeholder="Your full address" required
+                      onfocus="this.style.borderBottomColor='#a855f7'"
+                      onblur="this.style.borderBottomColor='#252525'"></textarea>
+          </div>
+
+          <div class="divider"></div>
+
+          <button type="submit" class="btn-submit"
+                  onmouseover="this.style.background='#9333ea'"
+                  onmouseout="this.style.background='#a855f7'">
+            Create Reviewer Account →
+          </button>
+
+          <div class="form-foot">
+            Already have an account? <a href="/login">Sign in</a>
+            &nbsp;·&nbsp;
+            Register as <a href="/userregistration">Customer instead</a>
+          </div>
+
+        </div>
+      </form>
+    </div>
+
+  </div>
+
+  <script>
+    /* cursor */
+    const cur = document.getElementById('cursor');
+    document.addEventListener('mousemove', e => {
+      cur.style.left = e.clientX + 'px';
+      cur.style.top  = e.clientY + 'px';
+    });
+    document.querySelectorAll('a,button,input,textarea,label').forEach(el => {
+      el.addEventListener('mouseenter', () => cur.classList.add('big'));
+      el.addEventListener('mouseleave', () => cur.classList.remove('big'));
+    });
+
+    /* password strength */
+    function updateStrength(val) {
+      const segs = [document.getElementById('s1'), document.getElementById('s2'),
+                    document.getElementById('s3'), document.getElementById('s4')];
+      const lbl  = document.getElementById('strengthLabel');
+
+      let score = 0;
+      if (val.length >= 8)          score++;
+      if (/[A-Z]/.test(val))        score++;
+      if (/[0-9]/.test(val))        score++;
+      if (/[^A-Za-z0-9]/.test(val)) score++;
+
+      const colors = ['#ff4757','#ff4757','#e8ff47','#39ff87'];
+      const labels = ['Too short','Weak','Fair','Strong'];
+
+      segs.forEach((s, i) => {
+        s.style.background = i < score ? colors[score - 1] : '#1e1e1e';
+      });
+      lbl.textContent = val.length === 0 ? 'Enter a password' : labels[score - 1] || 'Too short';
+      lbl.style.color = val.length === 0 ? '#505050' : (colors[score - 1] || '#505050');
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,134 @@
+{% extends 'customer/custhome.html' %}
+
+{% block hero %}{% endblock %}
+
+{% block content %}
+
+  <!-- PAGE HEADER -->
+  <div style="display:flex;justify-content:space-between;align-items:flex-end;
+              margin-bottom:40px;padding-bottom:32px;border-bottom:1px solid #1e1e1e;">
+    <div>
+      <div style="font-family:'JetBrains Mono',monospace;font-size:11px;
+                  letter-spacing:3px;text-transform:uppercase;color:#00d4ff;
+                  display:flex;align-items:center;gap:10px;margin-bottom:12px;">
+        <span style="width:20px;height:1px;background:#00d4ff;display:inline-block;"></span>
+        Latest News
+      </div>
+      <h1 style="font-family:'Bebas Neue',sans-serif;font-size:clamp(40px,6vw,72px);
+                 line-height:.9;color:#e8e4dc;letter-spacing:-1px;">
+        TECH <span style="color:#00d4ff;">FEED</span>
+      </h1>
+    </div>
+
+    <!-- search -->
+    <form method="post" style="display:flex;border:1px solid #252525;height:44px;overflow:hidden;">
+      {% csrf_token %}
+      <input type="search" name="search" placeholder="Search articles..." required
+             style="width:260px;background:#161616;border:none;color:#e8e4dc;
+                    font-family:'DM Sans',sans-serif;font-size:14px;
+                    padding:0 18px;outline:none;">
+      <button type="submit"
+              style="background:#00d4ff;border:none;color:#080808;cursor:none;
+                     font-family:'JetBrains Mono',monospace;font-size:10px;
+                     letter-spacing:2px;text-transform:uppercase;
+                     padding:0 20px;font-weight:500;transition:background .2s;"
+              onmouseover="this.style.background='#00bcf0'"
+              onmouseout="this.style.background='#00d4ff'">
+        Search
+      </button>
+    </form>
+  </div>
+
+  {% if data %}
+  <p style="font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:2px;
+            text-transform:uppercase;color:#505050;margin-bottom:24px;">
+    {{ data|length }} articles
+  </p>
+  {% endif %}
+
+  <!-- NEWS GRID -->
+  <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(360px,1fr));
+              gap:1px;background:#1e1e1e;border:1px solid #1e1e1e;">
+
+    {% for p in data %}
+    <article style="background:#0f0f0f;display:flex;flex-direction:column;
+                    position:relative;overflow:hidden;"
+             onmouseover="this.style.background='#161616';this.querySelector('.nbar').style.transform='scaleX(1)'"
+             onmouseout="this.style.background='#0f0f0f';this.querySelector('.nbar').style.transform='scaleX(0)'">
+
+      <!-- hover accent -->
+      <div class="nbar" style="position:absolute;top:0;left:0;right:0;height:2px;
+                  background:#00d4ff;transform:scaleX(0);transform-origin:left;
+                  transition:transform .35s;z-index:1;pointer-events:none;"></div>
+
+      <!-- IMAGE — plain img tag, no wrapper filters -->
+      <div style="width:100%;aspect-ratio:16/9;overflow:hidden;
+                  background:#161616;border-bottom:1px solid #1e1e1e;">
+        {% if p.urlToImage %}
+          <img src="{{ p.urlToImage }}"
+               alt="{{ p.title }}"
+               loading="lazy"
+               referrerpolicy="no-referrer"
+               style="width:100%;height:100%;object-fit:cover;display:block;
+                      transition:transform .4s;"
+               onmouseover="this.style.transform='scale(1.04)'"
+               onmouseout="this.style.transform='scale(1)'"
+               onerror="this.style.display='none'">
+        {% endif %}
+      </div>
+
+      <!-- BODY -->
+      <div style="padding:24px;flex:1;display:flex;flex-direction:column;gap:10px;">
+
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <span style="font-family:'JetBrains Mono',monospace;font-size:9px;
+                       letter-spacing:3px;text-transform:uppercase;color:#00d4ff;">
+            {{ p.source.name }}
+          </span>
+          <span style="font-family:'JetBrains Mono',monospace;font-size:9px;color:#505050;">
+            {{ p.publishedAt|slice:":10" }}
+          </span>
+        </div>
+
+        <div style="font-family:'Bebas Neue',sans-serif;font-size:22px;
+                    letter-spacing:.5px;color:#e8e4dc;line-height:1.15;">
+          {{ p.title }}
+        </div>
+
+        <div style="height:1px;background:#1e1e1e;"></div>
+
+        <p style="font-size:13px;color:#909090;line-height:1.7;flex:1;
+                  display:-webkit-box;-webkit-line-clamp:3;line-clamp:3;
+                  -webkit-box-orient:vertical;overflow:hidden;margin:0;">
+          {{ p.content }}
+        </p>
+
+        {% if p.url %}
+        <a href="{{ p.url }}" target="_blank" rel="noopener"
+           style="display:flex;align-items:center;justify-content:center;
+                  font-family:'JetBrains Mono',monospace;font-size:10px;
+                  letter-spacing:2px;text-transform:uppercase;color:#080808;
+                  background:#00d4ff;padding:12px;font-weight:500;margin-top:4px;
+                  transition:background .2s;text-decoration:none;"
+           onmouseover="this.style.background='#00bcf0'"
+           onmouseout="this.style.background='#00d4ff'">
+          Read Article →
+        </a>
+        {% endif %}
+
+      </div>
+    </article>
+    {% empty %}
+    <div style="grid-column:1/-1;padding:100px 40px;display:flex;
+                flex-direction:column;align-items:center;gap:16px;">
+      <span style="font-size:48px;opacity:.3;">📰</span>
+      <p style="font-family:'JetBrains Mono',monospace;font-size:11px;
+                letter-spacing:2px;text-transform:uppercase;color:#505050;">
+        No articles found
+      </p>
+    </div>
+    {% endfor %}
+
+  </div>
+
+{% endblock %}

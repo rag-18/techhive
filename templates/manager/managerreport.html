@@ -1,0 +1,50 @@
+{% extends 'manager/manghome.html' %}
+
+{% block content %}
+
+{% if requests %}
+<div  >
+    <center>
+<table class="table table-info w-75 mt-5 ">
+    <tr>
+        <th>Property Name</th>
+        <th>Property Type</th>
+        <th>Location</th>
+        <th>Price</th>
+        <th>Card no</th>
+        <TH>Date</TH>
+        <th>Username</th>
+        <th>Email</th>
+        <th>Contact</th>
+        <th>Status</th>
+    </tr>
+    {% for d in requests %}
+    <tr>
+        <td>{{ d.property.property_name }}</td>
+        <td>{{ d.property.property_type }}</td>
+        <td>{{ d.property.location }}</td>
+        <td>{{ d.property.price }}</td>
+        <td>{{ d.card }}</td>
+        <td>{{ d.pdate }}</td>
+        <td>{{ d.property.customer.username }}</td>
+        <td>{{ d.property.customer.email }}</td>
+        <td>{{ d.property.customer.phone }}</td>
+        <td>{{ d.status }}</td>
+        <td style="background-color: transparent;">
+            {% if d.status == 'Requested' %}
+            <a href="mreqstatus?pid={{ d.id }}&req=Accepted" class="link-success" >Accept</a>
+            <a href="mreqstatus?pid={{ d.id }}&req=Rejected" class="link-danger" >Reject</a>
+            {% endif %}
+        </td>
+        <td style="background-color: transparent;">
+           
+            <a href="/chat?uid={{ d.property.customer.user.id }}" class="btn btn-dark" >Chat</a>
+            
+        </td>
+    </tr>
+    {% endfor %}
+</table></center>
+{% endif %}
+</div>
+
+{% endblock %}

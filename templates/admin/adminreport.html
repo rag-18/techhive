@@ -1,0 +1,214 @@
+{% extends 'admin/adminhome.html' %}
+
+{% block hero %}{% endblock %}
+
+{% block content %}
+
+  <!-- PAGE HEADER -->
+  <div style="display:flex;justify-content:space-between;align-items:flex-end;
+              margin-bottom:48px;padding-bottom:32px;border-bottom:1px solid #1e1e1e;">
+    <div>
+      <div style="font-family:'JetBrains Mono',monospace;font-size:11px;
+                  letter-spacing:3px;text-transform:uppercase;color:#ff4757;
+                  display:flex;align-items:center;gap:10px;margin-bottom:12px;">
+        <span style="width:20px;height:1px;background:#ff4757;display:inline-block;"></span>
+        Admin Panel
+      </div>
+      <h1 style="font-family:'Bebas Neue',sans-serif;font-size:clamp(40px,6vw,72px);
+                 line-height:.9;color:#e8e4dc;letter-spacing:-1px;">
+        PRODUCT <span style="color:#ff4757;">ORDERS</span>
+      </h1>
+    </div>
+
+    <!-- summary chips -->
+    <div style="display:flex;gap:1px;background:#1e1e1e;border:1px solid #1e1e1e;">
+      <div style="background:#0f0f0f;padding:14px 24px;text-align:center;">
+        <div style="font-family:'JetBrains Mono',monospace;font-size:8px;
+                    letter-spacing:2px;text-transform:uppercase;color:#505050;margin-bottom:6px;">
+          Total Orders
+        </div>
+        <div style="font-family:'Bebas Neue',sans-serif;font-size:28px;
+                    color:#ff4757;line-height:1;">
+          {% with total=0 %}
+          {{ data|length }}
+          {% endwith %}
+        </div>
+      </div>
+      <div style="background:#0f0f0f;padding:14px 24px;text-align:center;">
+        <div style="font-family:'JetBrains Mono',monospace;font-size:8px;
+                    letter-spacing:2px;text-transform:uppercase;color:#505050;margin-bottom:6px;">
+          Paid
+        </div>
+        <div style="font-family:'Bebas Neue',sans-serif;font-size:28px;
+                    color:#39ff87;line-height:1;">
+          {% with count=0 %}
+          {% for d in data %}{% if d.status == 'Paid' %}{% with count=count|add:1 %}{% endwith %}{% endif %}{% endfor %}
+          {{ data|length }}
+          {% endwith %}
+        </div>
+      </div>
+    </div>
+  </div>
+
+  {% if data %}
+
+  <!-- TABLE -->
+  <div style="overflow-x:auto;margin-bottom:64px;">
+    <div style="min-width:1100px;">
+
+      <!-- header -->
+      <div style="display:grid;
+                  grid-template-columns:1.5fr 50px 100px 100px 70px 110px 110px 1fr 90px 130px 120px;
+                  gap:1px;background:#1e1e1e;border:1px solid #1e1e1e;border-bottom:none;">
+        <div style="background:#161616;padding:12px 14px;font-family:'JetBrains Mono',monospace;font-size:8px;letter-spacing:2px;text-transform:uppercase;color:#909090;">Product</div>
+        <div style="background:#161616;padding:12px 14px;font-family:'JetBrains Mono',monospace;font-size:8px;letter-spacing:2px;text-transform:uppercase;color:#b0b0b0;">Qty</div>
+        <div style="background:#161616;padding:12px 14px;font-family:'JetBrains Mono',monospace;font-size:8px;letter-spacing:2px;text-transform:uppercase;color:#b0b0b0;">Price</div>
+        <div style="background:#161616;padding:12px 14px;font-family:'JetBrains Mono',monospace;font-size:8px;letter-spacing:2px;text-transform:uppercase;color:#b0b0b0;">Total</div>
+        <div style="background:#161616;padding:12px 14px;font-family:'JetBrains Mono',monospace;font-size:8px;letter-spacing:2px;text-transform:uppercase;color:#b0b0b0;">Warranty</div>
+        <div style="background:#161616;padding:12px 14px;font-family:'JetBrains Mono',monospace;font-size:8px;letter-spacing:2px;text-transform:uppercase;color:#b0b0b0;">Card No.</div>
+        <div style="background:#161616;padding:12px 14px;font-family:'JetBrains Mono',monospace;font-size:8px;letter-spacing:2px;text-transform:uppercase;color:#b0b0b0;">Username</div>
+        <div style="background:#161616;padding:12px 14px;font-family:'JetBrains Mono',monospace;font-size:8px;letter-spacing:2px;text-transform:uppercase;color:#b0b0b0;">Email</div>
+        <div style="background:#161616;padding:12px 14px;font-family:'JetBrains Mono',monospace;font-size:8px;letter-spacing:2px;text-transform:uppercase;color:#b0b0b0;">Status</div>
+        <div style="background:#161616;padding:12px 14px;font-family:'JetBrains Mono',monospace;font-size:8px;letter-spacing:2px;text-transform:uppercase;color:#b0b0b0;">Date</div>
+        <div style="background:#161616;padding:12px 14px;font-family:'JetBrains Mono',monospace;font-size:8px;letter-spacing:2px;text-transform:uppercase;color:#b0b0b0;">Action</div>
+      </div>
+
+      <!-- rows -->
+      <div style="display:flex;flex-direction:column;gap:1px;
+                  background:#1e1e1e;border:1px solid #1e1e1e;">
+        {% for d in data %}
+        {% if d.status != 'Cart' %}
+        <div style="display:grid;
+                    grid-template-columns:1.5fr 50px 100px 100px 70px 110px 110px 1fr 90px 130px 120px;
+                    gap:1px;background:#1e1e1e;
+                    transition:background .15s;"
+             onmouseover="this.style.background='#252525'"
+             onmouseout="this.style.background='#1e1e1e'">
+
+          <!-- product name -->
+          <div style="background:#0f0f0f;padding:14px;display:flex;align-items:center;">
+            <span style="font-family:'DM Sans',sans-serif;font-size:13px;
+                         color:#e8e4dc;font-weight:500;line-height:1.3;">
+              {{ d.product.name }}
+            </span>
+          </div>
+
+          <!-- qty -->
+          <div style="background:#0f0f0f;padding:14px;display:flex;align-items:center;
+                      justify-content:center;">
+            <span style="font-family:'Bebas Neue',sans-serif;font-size:20px;
+                         color:#e8e4dc;">{{ d.quantity }}</span>
+          </div>
+
+          <!-- price per unit -->
+          <div style="background:#0f0f0f;padding:14px;display:flex;align-items:center;">
+            <span style="font-family:'JetBrains Mono',monospace;font-size:12px;
+                         color:#909090;">₹{{ d.product.price|floatformat:2 }}</span>
+          </div>
+
+          <!-- total -->
+          <div style="background:#0f0f0f;padding:14px;display:flex;align-items:center;">
+            <span style="font-family:'Bebas Neue',sans-serif;font-size:20px;
+                         color:#e8ff47;">₹{{ d.total|floatformat:2 }}</span>
+          </div>
+
+          <!-- warranty -->
+          <div style="background:#0f0f0f;padding:14px;display:flex;align-items:center;
+                      justify-content:center;">
+            <span style="font-family:'JetBrains Mono',monospace;font-size:10px;
+                         color:#505050;">{{ d.product.warranty }}Y</span>
+          </div>
+
+          <!-- card -->
+          <div style="background:#0f0f0f;padding:14px;display:flex;align-items:center;">
+            <span style="font-family:'JetBrains Mono',monospace;font-size:10px;
+                         color:#505050;letter-spacing:1px;">
+              ····&nbsp;{{ d.purchase.card|slice:"-4:" }}
+            </span>
+          </div>
+
+          <!-- username -->
+          <div style="background:#0f0f0f;padding:14px;display:flex;align-items:center;">
+            <span style="font-family:'JetBrains Mono',monospace;font-size:10px;
+                         color:#00d4ff;letter-spacing:.5px;">{{ d.user.username }}</span>
+          </div>
+
+          <!-- email -->
+          <div style="background:#0f0f0f;padding:14px;display:flex;align-items:center;">
+            <span style="font-size:11px;color:#505050;
+                         overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">
+              {{ d.user.email }}
+            </span>
+          </div>
+
+          <!-- status badge -->
+          <div style="background:#0f0f0f;padding:14px;display:flex;align-items:center;
+                      justify-content:center;">
+            {% if d.status == 'Paid' %}
+            <span style="font-family:'JetBrains Mono',monospace;font-size:8px;
+                         letter-spacing:2px;text-transform:uppercase;
+                         border:1px solid rgba(57,255,135,.35);color:#39ff87;
+                         padding:4px 8px;background:rgba(57,255,135,.06);">Paid</span>
+            {% elif d.status == 'Sent' %}
+            <span style="font-family:'JetBrains Mono',monospace;font-size:8px;
+                         letter-spacing:2px;text-transform:uppercase;
+                         border:1px solid rgba(232,255,71,.35);color:#e8ff47;
+                         padding:4px 8px;background:rgba(232,255,71,.06);">Sent</span>
+            {% else %}
+            <span style="font-family:'JetBrains Mono',monospace;font-size:8px;
+                         letter-spacing:2px;text-transform:uppercase;
+                         border:1px solid rgba(144,144,144,.3);color:#909090;
+                         padding:4px 8px;background:rgba(144,144,144,.04);">{{ d.status }}</span>
+            {% endif %}
+          </div>
+
+          <!-- date -->
+          <div style="background:#0f0f0f;padding:14px;display:flex;align-items:center;">
+            <span style="font-family:'JetBrains Mono',monospace;font-size:10px;
+                         color:#505050;">{{ d.date }}</span>
+          </div>
+
+          <!-- action -->
+          <div style="background:#0f0f0f;padding:10px 12px;display:flex;align-items:center;">
+            {% if d.status == 'Paid' %}
+            <a href="send?pid={{ d.id }}"
+               style="font-family:'JetBrains Mono',monospace;font-size:8px;
+                      letter-spacing:1px;text-transform:uppercase;
+                      border:1px solid rgba(57,255,135,.4);color:#39ff87;
+                      padding:7px 12px;text-decoration:none;white-space:nowrap;
+                      background:rgba(57,255,135,.06);transition:all .2s;"
+               onmouseover="this.style.background='rgba(57,255,135,.15)'"
+               onmouseout="this.style.background='rgba(57,255,135,.06)'">
+              ▶ Send
+            </a>
+            {% else %}
+            <span style="font-family:'JetBrains Mono',monospace;font-size:8px;
+                         letter-spacing:1px;text-transform:uppercase;
+                         border:1px solid #1e1e1e;color:#252525;
+                         padding:7px 12px;white-space:nowrap;">
+              ⏸ Pending
+            </span>
+            {% endif %}
+          </div>
+
+        </div>
+        {% endif %}
+        {% endfor %}
+      </div>
+
+    </div>
+  </div>
+
+  {% else %}
+  <div style="display:flex;flex-direction:column;align-items:center;gap:16px;
+              padding:80px 40px;border:1px solid #1e1e1e;background:#0f0f0f;
+              margin-bottom:64px;">
+    <span style="font-size:48px;opacity:.3;">📦</span>
+    <p style="font-family:'JetBrains Mono',monospace;font-size:11px;
+              letter-spacing:2px;text-transform:uppercase;color:#505050;">
+      No orders yet
+    </p>
+  </div>
+  {% endif %}
+
+{% endblock %}
